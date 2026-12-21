@@ -1,234 +1,1324 @@
-<!doctype html>
+<!DOCTYPE html>
 <html lang="id">
 <head>
-<meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
-<title>RuangTulis Studio — Editorial Layout</title>
+<meta charset="UTF-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1.0" />
+<title>Editorial Auto-Magazine Studio — HTML & Print PDF Editor</title>
 <style>
-:root{--ui:#252830;--ui2:#30343e;--ui3:#3c414d;--line:#454b57;--muted:#aab1bd;--blue:#6d8cff;--paper:#fff;--ink:#202124}
-*{box-sizing:border-box}body{margin:0;background:#1e2026;color:#f1f3f6;font:13px/1.4 Inter,system-ui,-apple-system,"Segoe UI",sans-serif;overflow:hidden}
-button,input,select,textarea{font:inherit}button{cursor:pointer;color:inherit}
-.topbar{height:48px;background:#17191e;border-bottom:1px solid #343842;display:flex;align-items:center;justify-content:space-between;padding:0 14px;gap:12px}
-.logo{font-weight:800;letter-spacing:-.03em;font-size:15px;white-space:nowrap}.logo b{background:#6d8cff;color:#fff;border-radius:6px;padding:4px 7px;margin-right:7px}
-.topgroup{display:flex;align-items:center;gap:7px;flex-wrap:wrap}.topbar button,.toolbtn,.panel button{border:1px solid #4a505d;background:#30343d;border-radius:6px;padding:6px 10px;font-size:12px}.topbar button:hover,.toolbtn:hover,.panel button:hover{border-color:#829aff;background:#3a4050}.primary{background:#5575ef!important;border-color:#5575ef!important}
-.workspace{height:calc(100vh - 48px);display:grid;grid-template-columns:54px 1fr 280px}
-.toolbar{background:#24272e;border-right:1px solid #3b404a;display:flex;flex-direction:column;align-items:center;padding:10px 5px;gap:7px}
-.tool{width:39px;height:39px;border:1px solid transparent;border-radius:7px;background:transparent;color:#cbd0da;font-size:17px}
-.tool.active,.tool:hover{background:#3b4562;border-color:#6e88e8;color:white}
-.toolhint{font-size:9px;color:#929aa8;text-align:center}
-.center{min-width:0;display:flex;flex-direction:column;background:#363941}
-.controlbar{height:42px;background:#2b2e36;border-bottom:1px solid #494e58;display:flex;align-items:center;padding:0 12px;gap:8px;color:#d7dbe2;font-size:11px;overflow:auto;white-space:nowrap}
-.controlbar label{display:flex;align-items:center;gap:5px}.controlbar input,.controlbar select{background:#20232a;color:#fff;border:1px solid #515866;border-radius:4px;padding:4px;max-width:100px}
-.stage{flex:1;overflow:auto;display:flex;align-items:flex-start;justify-content:center;padding:35px 28px 70px}
-.spread{display:flex;gap:0;align-items:stretch;box-shadow:0 14px 40px #0007;flex-shrink:0}
-.page{position:relative;width:560px;height:790px;background:#fff;color:#222;overflow:hidden;box-shadow:inset 0 0 0 1px #ddd}
-.page.dark{background:#0f5967;color:#fff}
-.page-number{position:absolute;bottom:14px;left:28px;right:28px;border-top:1px solid currentColor;padding-top:8px;font:10px Arial;display:flex;justify-content:space-between;opacity:.85;pointer-events:none}
-.element{position:absolute;outline:1px solid transparent;cursor:move;user-select:none;min-width:20px;min-height:18px}
-.element.selected{outline:1px solid #5982ff}
-.element.selected:after{content:"";position:absolute;width:8px;height:8px;right:-5px;bottom:-5px;background:#fff;border:1px solid #4774ff;cursor:nwse-resize}
-.textframe{padding:3px;white-space:pre-wrap;overflow:hidden;line-height:1.3}
-.textframe[contenteditable=true]{user-select:text;cursor:text;outline:1px solid #7091ff}
-.imageframe{overflow:hidden;background:#e6e7e9}
-.imageframe img{width:100%;height:100%;object-fit:cover;display:block;pointer-events:none}
-.panel{background:#292c34;border-left:1px solid #414651;overflow:auto;padding:14px}
-.panel h3{font-size:12px;text-transform:uppercase;letter-spacing:.08em;color:#dce1ea;margin:4px 0 12px}
-.panel h4{font-size:11px;color:#aeb6c3;margin:17px 0 8px;border-bottom:1px solid #414651;padding-bottom:6px}
-.field{display:block;margin:9px 0}.field span{display:block;color:#b7beca;font-size:11px;margin-bottom:4px}
-.field input,.field select,.field textarea{width:100%;background:#1e2128;color:#f5f6f8;border:1px solid #4b5260;border-radius:5px;padding:7px}
-.field textarea{min-height:90px;resize:vertical}
-.grid2{display:grid;grid-template-columns:1fr 1fr;gap:8px}
-.rowbtn{display:flex;gap:6px}.rowbtn button{flex:1}
-.hint{color:#a5adba;font-size:11px;line-height:1.5;background:#20232a;padding:9px;border-radius:6px;margin-top:12px}
-.status{position:absolute;bottom:0;left:54px;right:280px;height:24px;background:#20232a;border-top:1px solid #414651;color:#aeb5c0;display:flex;align-items:center;justify-content:space-between;padding:0 10px;font-size:10px}
-input[type=file]{display:none}.hidden{display:none!important}
-@media(max-width:900px){.workspace{grid-template-columns:48px 1fr}.panel{display:none}.status{right:0;left:48px}.page{width:430px;height:607px}.stage{justify-content:flex-start}.topbar .optional{display:none}}
+  :root {
+    --ui-bg: #111317;
+    --ui-panel: #181b21;
+    --ui-border: #2a2f3a;
+    --ui-text: #e8ecf2;
+    --ui-muted: #9aa3b2;
+    --ui-accent: #d95d39;
+    --ui-accent-hover: #e66d4a;
+    --desk-bg: #262a33;
+
+    /* Magazine Design Tokens (Updated dynamically by JS) */
+    --mag-bg: #faf8f5;
+    --mag-ink: #171717;
+    --mag-muted: #5c5955;
+    --mag-accent: #b83b1e;
+    --mag-rule: #d8d2c7;
+    --mag-font-display: "Georgia", "Times New Roman", serif;
+    --mag-font-body: "Inter", "Segoe UI", system-ui, -apple-system, sans-serif;
+    --mag-leading: 1.32;
+    --mag-word-spacing: 0.02em;
+    --mag-para-spacing: 0.85em;
+    --mag-col-count: 2;
+    --mag-col-gap: 10mm;
+    --mag-page-w: 210mm;
+    --mag-page-h: 297mm;
+    --mag-margin-top: 18mm;
+    --mag-margin-bottom: 18mm;
+    --mag-margin-inner: 20mm;
+    --mag-margin-outer: 16mm;
+    --mag-bleed: 0mm;
+  }
+
+  * { box-sizing: border-box; }
+
+  html, body {
+    margin: 0;
+    padding: 0;
+    height: 100%;
+    background: var(--ui-bg);
+    color: var(--ui-text);
+    font-family: "Inter", system-ui, -apple-system, sans-serif;
+    font-size: 13px;
+  }
+
+  /* App Shell */
+  .app {
+    display: grid;
+    grid-template-rows: 56px 1fr;
+    height: 100vh;
+    overflow: hidden;
+  }
+
+  /* Topbar */
+  .topbar {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 12px;
+    padding: 0 16px;
+    background: var(--ui-panel);
+    border-bottom: 1px solid var(--ui-border);
+    z-index: 20;
+  }
+
+  .brand {
+    display: flex;
+    align-items: center;
+    gap: 10px;
+    font-weight: 700;
+    letter-spacing: 0.02em;
+    white-space: nowrap;
+  }
+
+  .brand-badge {
+    background: var(--ui-accent);
+    color: #fff;
+    font-size: 10px;
+    font-weight: 800;
+    padding: 3px 6px;
+    border-radius: 4px;
+    letter-spacing: 0.08em;
+  }
+
+  .toolbar-actions {
+    display: flex;
+    align-items: center;
+    gap: 8px;
+    flex-wrap: wrap;
+  }
+
+  button, .file-btn {
+    appearance: none;
+    border: 1px solid var(--ui-border);
+    background: #22262f;
+    color: var(--ui-text);
+    padding: 7px 12px;
+    border-radius: 6px;
+    font-size: 12px;
+    font-weight: 600;
+    cursor: pointer;
+    display: inline-flex;
+    align-items: center;
+    gap: 6px;
+    transition: background 0.15s, border-color 0.15s;
+    white-space: nowrap;
+  }
+
+  button:hover, .file-btn:hover {
+    background: #2c313d;
+    border-color: #3d4554;
+  }
+
+  button.primary {
+    background: var(--ui-accent);
+    border-color: var(--ui-accent);
+    color: #fff;
+  }
+
+  button.primary:hover {
+    background: var(--ui-accent-hover);
+  }
+
+  input[type="file"] { display: none; }
+
+  /* Main Workspace */
+  .workspace {
+    display: grid;
+    grid-template-columns: 360px 1fr;
+    height: calc(100vh - 56px);
+    overflow: hidden;
+  }
+
+  /* Left Sidebar: Inputs & Auto Controls */
+  .sidebar {
+    background: var(--ui-panel);
+    border-right: 1px solid var(--ui-border);
+    display: flex;
+    flex-direction: column;
+    overflow: hidden;
+  }
+
+  .tabs {
+    display: grid;
+    grid-template-columns: 1fr 1fr 1fr;
+    border-bottom: 1px solid var(--ui-border);
+  }
+
+  .tab {
+    border: 0;
+    border-radius: 0;
+    background: transparent;
+    color: var(--ui-muted);
+    padding: 11px 6px;
+    justify-content: center;
+    border-bottom: 2px solid transparent;
+  }
+
+  .tab.active {
+    color: var(--ui-text);
+    border-bottom-color: var(--ui-accent);
+    background: rgba(217, 93, 57, 0.08);
+  }
+
+  .sidebar-body {
+    padding: 14px;
+    overflow-y: auto;
+    display: flex;
+    flex-direction: column;
+    gap: 14px;
+    flex: 1;
+  }
+
+  .tab-panel { display: none; flex-direction: column; gap: 12px; }
+  .tab-panel.active { display: flex; }
+
+  label.field {
+    display: flex;
+    flex-direction: column;
+    gap: 5px;
+    font-size: 11px;
+    font-weight: 600;
+    color: var(--ui-muted);
+    text-transform: uppercase;
+    letter-spacing: 0.05em;
+  }
+
+  input[type="text"], select, textarea {
+    width: 100%;
+    background: #12151a;
+    border: 1px solid var(--ui-border);
+    color: var(--ui-text);
+    border-radius: 6px;
+    padding: 8px 10px;
+    font-size: 12.5px;
+    font-family: inherit;
+  }
+
+  textarea.manuscript {
+    min-height: 290px;
+    resize: vertical;
+    line-height: 1.5;
+    font-family: ui-monospace, SFMono-Regular, Menlo, monospace;
+    font-size: 12px;
+  }
+
+  .row-2 {
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+    gap: 8px;
+  }
+
+  .dropzone {
+    border: 1.5px dashed #3e4656;
+    border-radius: 8px;
+    padding: 16px;
+    text-align: center;
+    background: #12151a;
+    cursor: pointer;
+    transition: border-color 0.15s, background 0.15s;
+  }
+
+  .dropzone.dragover {
+    border-color: var(--ui-accent);
+    background: rgba(217, 93, 57, 0.1);
+  }
+
+  .media-list {
+    display: flex;
+    flex-direction: column;
+    gap: 8px;
+  }
+
+  .media-item {
+    display: grid;
+    grid-template-columns: 52px 1fr auto;
+    gap: 8px;
+    align-items: center;
+    background: #12151a;
+    border: 1px solid var(--ui-border);
+    border-radius: 6px;
+    padding: 6px;
+  }
+
+  .media-item img {
+    width: 52px;
+    height: 40px;
+    object-fit: cover;
+    border-radius: 4px;
+  }
+
+  .media-meta {
+    min-width: 0;
+  }
+
+  .media-title {
+    font-size: 11.5px;
+    font-weight: 600;
+    white-space: nowrap;
+    overflow: hidden;
+    text-overflow: ellipsis;
+  }
+
+  .media-sub {
+    font-size: 10.5px;
+    color: var(--ui-muted);
+  }
+
+  .range-wrap {
+    display: flex;
+    align-items: center;
+    gap: 8px;
+  }
+
+  .range-wrap input[type="range"] {
+    flex: 1;
+    accent-color: var(--ui-accent);
+  }
+
+  .range-val {
+    font-variant-numeric: tabular-nums;
+    font-size: 11.5px;
+    min-width: 48px;
+    text-align: right;
+    color: var(--ui-text);
+  }
+
+  .help-box {
+    background: #12151a;
+    border: 1px solid var(--ui-border);
+    border-radius: 6px;
+    padding: 10px;
+    font-size: 11.5px;
+    color: var(--ui-muted);
+    line-height: 1.5;
+  }
+
+  .help-box code {
+    color: #f3b39d;
+    background: rgba(255,255,255,0.05);
+    padding: 1px 4px;
+    border-radius: 3px;
+  }
+
+  /* Preview Canvas */
+  .canvas-wrap {
+    display: flex;
+    flex-direction: column;
+    background: var(--desk-bg);
+    overflow: hidden;
+  }
+
+  .canvas-bar {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    padding: 8px 16px;
+    background: rgba(17, 19, 23, 0.72);
+    border-bottom: 1px solid var(--ui-border);
+    font-size: 12px;
+    color: var(--ui-muted);
+    gap: 12px;
+    flex-wrap: wrap;
+  }
+
+  .canvas-scroll {
+    flex: 1;
+    overflow: auto;
+    padding: 28px 24px 64px;
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    gap: 26px;
+  }
+
+  .spread-row {
+    display: flex;
+    gap: 0;
+    align-items: flex-start;
+    filter: drop-shadow(0 18px 36px rgba(0, 0, 0, 0.42));
+  }
+
+  .spread-row.single {
+    gap: 20px;
+  }
+
+  /* Magazine Page */
+  .mag-page {
+    position: relative;
+    width: var(--mag-page-w);
+    height: var(--mag-page-h);
+    background: var(--mag-bg);
+    color: var(--mag-ink);
+    overflow: hidden;
+    flex-shrink: 0;
+    transform-origin: top center;
+  }
+
+  .mag-page.verso {
+    padding: var(--mag-margin-top) var(--mag-margin-inner) var(--mag-margin-bottom) var(--mag-margin-outer);
+    border-right: 1px solid rgba(0,0,0,0.08);
+  }
+
+  .mag-page.recto {
+    padding: var(--mag-margin-top) var(--mag-margin-outer) var(--mag-margin-bottom) var(--mag-margin-inner);
+  }
+
+  .mag-page.cover-page {
+    padding: 0;
+    background: #141518;
+    color: #fff;
+  }
+
+  .mag-page.spread-left {
+    padding: var(--mag-margin-top) 8mm var(--mag-margin-bottom) var(--mag-margin-outer);
+  }
+
+  .mag-page.spread-right {
+    padding: var(--mag-margin-top) var(--mag-margin-outer) var(--mag-margin-bottom) 8mm;
+  }
+
+  .page-inner {
+    position: relative;
+    width: 100%;
+    height: calc(100% - 14mm);
+    display: flex;
+    flex-direction: column;
+    overflow: hidden;
+  }
+
+  .cover-page .page-inner {
+    height: 100%;
+  }
+
+  /* Running Header & Footer */
+  .running-header {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    font-family: var(--mag-font-body);
+    font-size: 7.5pt;
+    letter-spacing: 0.14em;
+    text-transform: uppercase;
+    color: var(--mag-muted);
+    border-bottom: 0.6pt solid var(--mag-rule);
+    padding-bottom: 2.5mm;
+    margin-bottom: 3.5mm;
+  }
+
+  .running-footer {
+    position: absolute;
+    left: var(--mag-margin-outer);
+    right: var(--mag-margin-inner);
+    bottom: 8.5mm;
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    font-family: var(--mag-font-body);
+    font-size: 8pt;
+    color: var(--mag-muted);
+    border-top: 0.6pt solid var(--mag-rule);
+    padding-top: 2.2mm;
+  }
+
+  .mag-page.verso .running-footer {
+    left: var(--mag-margin-outer);
+    right: var(--mag-margin-inner);
+  }
+
+  .mag-page.recto .running-footer {
+    left: var(--mag-margin-inner);
+    right: var(--mag-margin-outer);
+  }
+
+  .folio-num {
+    font-weight: 700;
+    color: var(--mag-ink);
+    font-variant-numeric: tabular-nums;
+  }
+
+  /* Cover Design */
+  .cover-hero {
+    position: relative;
+    width: 100%;
+    height: 100%;
+    display: flex;
+    flex-direction: column;
+    justify-content: space-between;
+    padding: 16mm 16mm 14mm;
+    background-size: cover;
+    background-position: center;
+  }
+
+  .cover-hero::before {
+    content: "";
+    position: absolute;
+    inset: 0;
+    background: linear-gradient(
+      180deg,
+      rgba(12, 13, 16, 0.72) 0%,
+      rgba(12, 13, 16, 0.25) 42%,
+      rgba(12, 13, 16, 0.88) 100%
+    );
+  }
+
+  .cover-hero > * { position: relative; z-index: 1; }
+
+  .cover-kicker {
+    display: flex;
+    justify-content: space-between;
+    font-family: var(--mag-font-body);
+    font-size: 8.5pt;
+    letter-spacing: 0.2em;
+    text-transform: uppercase;
+    border-top: 1pt solid rgba(255,255,255,0.55);
+    padding-top: 3.5mm;
+  }
+
+  .cover-title {
+    font-family: var(--mag-font-display);
+    font-size: 40pt;
+    line-height: 1.03;
+    letter-spacing: -0.02em;
+    margin: 0 0 5mm;
+    font-weight: 700;
+  }
+
+  .cover-standfirst {
+    font-family: var(--mag-font-body);
+    font-size: 12.5pt;
+    line-height: 1.4;
+    max-width: 85%;
+    color: rgba(255,255,255,0.92);
+    border-left: 3pt solid var(--mag-accent);
+    padding-left: 4.5mm;
+  }
+
+  /* Editorial Hierarchy */
+  .kicker {
+    font-family: var(--mag-font-body);
+    font-size: 8pt;
+    font-weight: 700;
+    letter-spacing: 0.16em;
+    text-transform: uppercase;
+    color: var(--mag-accent);
+    margin: 0 0 2mm;
+  }
+
+  .headline {
+    font-family: var(--mag-font-display);
+    font-size: 24pt;
+    line-height: 1.12;
+    letter-spacing: -0.015em;
+    margin: 0 0 3mm;
+    font-weight: 700;
+    break-after: avoid;
+  }
+
+  .subheadline {
+    font-family: var(--mag-font-body);
+    font-size: 11.5pt;
+    line-height: 1.32;
+    color: var(--mag-muted);
+    margin: 0 0 3.5mm;
+    font-weight: 500;
+    break-after: avoid;
+  }
+
+  .standfirst {
+    font-family: var(--mag-font-display);
+    font-style: italic;
+    font-size: 11.2pt;
+    line-height: 1.35;
+    padding: 3mm 0 3mm 4mm;
+    border-left: 2.5pt solid var(--mag-accent);
+    margin: 0 0 4.5mm;
+    break-inside: avoid;
+  }
+
+  /* Flow Columns */
+  .flow-columns {
+    column-count: var(--mag-col-count);
+    column-gap: var(--mag-col-gap);
+    column-fill: balance;
+    font-family: var(--mag-font-body);
+    font-size: 9.8pt;
+    line-height: var(--mag-leading);
+    word-spacing: var(--mag-word-spacing);
+    text-align: justify;
+    hyphens: auto;
+  }
+
+  .flow-columns.single-col {
+    column-count: 1;
+  }
+
+  .flow-columns p {
+    margin: 0 0 var(--mag-para-spacing);
+    break-inside: avoid;
+  }
+
+  .flow-columns p.dropcap::first-letter {
+    float: left;
+    font-family: var(--mag-font-display);
+    font-size: 36pt;
+    line-height: 0.85;
+    padding: 1.5mm 2.5mm 0 0;
+    color: var(--mag-accent);
+    font-weight: 700;
+  }
+
+  .flow-columns h2.sec-head {
+    font-family: var(--mag-font-display);
+    font-size: 14pt;
+    line-height: 1.25;
+    margin: 4mm 0 2mm;
+    color: var(--mag-ink);
+    break-after: avoid;
+    column-span: none;
+  }
+
+  .flow-columns blockquote.pullquote {
+    margin: 4mm 0;
+    padding: 3mm 3.5mm;
+    border-top: 1.5pt solid var(--mag-accent);
+    border-bottom: 1pt solid var(--mag-rule);
+    font-family: var(--mag-font-display);
+    font-size: 11.8pt;
+    line-height: 1.3;
+    font-style: italic;
+    text-align: left;
+    break-inside: avoid;
+  }
+
+  /* Figures & Auto Image Placement */
+  .mag-figure {
+    margin: 0 0 4.5mm;
+    break-inside: avoid;
+  }
+
+  .mag-figure.span-all {
+    column-span: all;
+  }
+
+  .mag-figure img {
+    display: block;
+    width: 100%;
+    max-height: 92mm;
+    object-fit: cover;
+    border-radius: 1px;
+  }
+
+  .mag-figure.spread-hero img {
+    max-height: 165mm;
+  }
+
+  .mag-figure figcaption {
+    font-family: var(--mag-font-body);
+    font-size: 7.8pt;
+    line-height: 1.32;
+    color: var(--mag-muted);
+    margin-top: 1.8mm;
+    text-align: left;
+  }
+
+  .mag-figure figcaption strong {
+    color: var(--mag-accent);
+    text-transform: uppercase;
+    letter-spacing: 0.08em;
+    font-size: 7pt;
+    margin-right: 4px;
+  }
+
+  /* Hidden Measure Sandbox */
+  #measureSandbox {
+    position: fixed;
+    left: -99999px;
+    top: 0;
+    visibility: hidden;
+    pointer-events: none;
+  }
+
+  /* Print Styles (PDF Siap Cetak) */
+  @page {
+    size: A4 portrait;
+    margin: 0;
+  }
+
+  @media print {
+    html, body {
+      background: #fff !important;
+      height: auto;
+      overflow: visible;
+    }
+    .topbar, .sidebar, .canvas-bar, #measureSandbox { display: none !important; }
+    .app, .workspace, .canvas-wrap, .canvas-scroll {
+      display: block !important;
+      height: auto !important;
+      overflow: visible !important;
+      padding: 0 !important;
+      background: #fff !important;
+    }
+    .spread-row {
+      display: block !important;
+      filter: none !important;
+    }
+    .mag-page {
+      transform: none !important;
+      page-break-after: always;
+      break-after: page;
+      box-shadow: none !important;
+      border: 0 !important;
+      margin: 0 !important;
+    }
+    .mag-page:last-child {
+      page-break-after: auto;
+      break-after: auto;
+    }
+    * { -webkit-print-color-adjust: exact; print-color-adjust: exact; }
+  }
 </style>
 </head>
 <body>
-<header class="topbar">
- <div class="logo"><b>R</b>RuangTulis Studio <span style="font-weight:400;color:#aab1bd;font-size:11px">/ Editorial Layout</span></div>
- <div class="topgroup">
-  <button id="newText">＋ Text frame</button><button id="addImage">▧ Image</button>
-  <button id="uploadDoc">Open image</button><button id="saveProject">Save project</button>
-  <button id="exportHtml" class="primary">Export HTML</button><button id="print">PDF / Print</button>
- </div>
-</header>
-<div class="workspace">
- <nav class="toolbar">
-  <button class="tool active" data-tool="select" title="Selection">↖</button><div class="toolhint">Select</div>
-  <button class="tool" data-tool="text" title="Text frame">T</button><div class="toolhint">Text</div>
-  <button class="tool" data-tool="image" title="Image frame">▧</button><div class="toolhint">Image</div>
-  <button class="tool" data-tool="hand" title="Hand">✋</button><div class="toolhint">Hand</div>
-  <div style="height:1px;background:#454b57;width:30px;margin:8px 0"></div>
-  <button class="tool" id="delete" title="Delete selected">⌫</button><div class="toolhint">Delete</div>
- </nav>
- <main class="center">
-  <div class="controlbar">
-   <span id="selectionLabel">No selection</span>
-   <label>X <input id="x" type="number" step="1"></label><label>Y <input id="y" type="number" step="1"></label>
-   <label>W <input id="w" type="number" step="1"></label><label>H <input id="h" type="number" step="1"></label>
-   <label>Zoom <select id="zoom"><option>60%</option><option selected>75%</option><option>90%</option><option>100%</option></select></label>
-  </div>
-  <div class="stage" id="stage">
-   <div class="spread" id="spread">
-    <section class="page dark" id="page1" data-page="1">
-     <div class="page-number"><span>72</span><span>GLOBAL ENTREPRENEURS REVIEW 2026</span></div>
+<div class="app">
+  <header class="topbar">
+    <div class="brand">
+      <span class="brand-badge">AUTO-MAG</span>
+      <span>Editorial HTML Magazine Studio</span>
+    </div>
+    <div class="toolbar-actions">
+      <button id="btnAutoLayout" class="primary" title="Bangun ulang seluruh layout otomatis tanpa mengubah teks">One-Click Auto Layout</button>
+      <button id="btnSample">Muat Contoh</button>
+      <button id="btnExportHtml">Export HTML</button>
+      <button id="btnPrintPdf">Export PDF / Print</button>
+    </div>
+  </header>
+
+  <main class="workspace">
+    <aside class="sidebar">
+      <div class="tabs">
+        <button class="tab active" data-tab="manuscript">Naskah</button>
+        <button class="tab" data-tab="media">Gambar</button>
+        <button class="tab" data-tab="design">Tipografi</button>
+      </div>
+
+      <div class="sidebar-body">
+        <!-- TAB 1: NASKAH -->
+        <section class="tab-panel active" id="tab-manuscript">
+          <div class="row-2">
+            <label class="field">Nama Majalah
+              <input type="text" id="magTitle" value="RUANG & BENTUK" />
+            </label>
+            <label class="field">Edisi / Footer
+              <input type="text" id="magEdition" value="Edisi 14 · Desember 2026" />
+            </label>
+          </div>
+          <label class="field">Naskah Asli (Utuh, Tidak Diubah)
+            <textarea id="manuscriptInput" class="manuscript"></textarea>
+          </label>
+          <div class="help-box">
+            <strong>Penanda Hierarki Opsional:</strong><br/>
+            <code># </code> Headline · <code>## </code> Subheadline · <code>&gt; </code> Standfirst/Quote · Baris pertama setelah judul otomatis menjadi <em>standfirst</em> bila belum ada. Semua kata dipertahankan 100%.
+          </div>
+        </section>
+
+        <!-- TAB 2: GAMBAR -->
+        <section class="tab-panel" id="tab-media">
+          <label class="dropzone" id="dropzone">
+            <input type="file" id="imageInput" accept="image/*" multiple />
+            <strong>Klik atau Drop Gambar ke Sini</strong><br/>
+            <span style="color:var(--ui-muted);font-size:11.5px;">Otomatis dipetakan ke Cover, Spread, &amp; Halaman Lanjutan</span>
+          </label>
+          <div class="media-list" id="mediaList"></div>
+        </section>
+
+        <!-- TAB 3: TIPOGRAFI & DESAIN -->
+        <section class="tab-panel" id="tab-design">
+          <label class="field">Preset Editorial
+            <select id="presetSelect">
+              <option value="editorial">Editorial Klasik (Serif + Sans)</option>
+              <option value="modern">Modern Minimalis (Clean Sans)</option>
+              <option value="monograph">Monograf Arsitektur (High Contrast)</option>
+            </select>
+          </label>
+
+          <div class="row-2">
+            <label class="field">Ukuran Kertas
+              <select id="paperSize">
+                <option value="A4" selected>A4 (210 × 297 mm)</option>
+                <option value="Letter">Letter (216 × 279 mm)</option>
+              </select>
+            </label>
+            <label class="field">Tampilan Kanvas
+              <select id="viewMode">
+                <option value="spread" selected>Facing Spread (2 Hal)</option>
+                <option value="single">Single Page</option>
+              </select>
+            </label>
+          </div>
+
+          <label class="field">Leading / Line Height (125–135%)
+            <div class="range-wrap">
+              <input type="range" id="leadingRange" min="1.25" max="1.35" step="0.01" value="1.32" />
+              <span class="range-val" id="leadingVal">132%</span>
+            </div>
+          </label>
+
+          <label class="field">Word Spacing
+            <div class="range-wrap">
+              <input type="range" id="wordSpacingRange" min="0" max="0.18" step="0.01" value="0.03" />
+              <span class="range-val" id="wordSpacingVal">0.03em</span>
+            </div>
+          </label>
+
+          <label class="field">Paragraph Spacing
+            <div class="range-wrap">
+              <input type="range" id="paraSpacingRange" min="0.4" max="1.6" step="0.05" value="0.85" />
+              <span class="range-val" id="paraSpacingVal">0.85em</span>
+            </div>
+          </label>
+
+          <label class="field">Kolom Body Copy (Auto Balancing)
+            <div class="range-wrap">
+              <input type="range" id="colCountRange" min="1" max="3" step="1" value="2" />
+              <span class="range-val" id="colCountVal">2 Kolom</span>
+            </div>
+          </label>
+
+          <label class="field">Warna Aksen
+            <input type="color" id="accentColor" value="#b83b1e" style="height:36px;padding:2px;" />
+          </label>
+        </section>
+      </div>
+    </aside>
+
+    <section class="canvas-wrap">
+      <div class="canvas-bar">
+        <div id="statusText">Siap — klik <strong>One-Click Auto Layout</strong></div>
+        <div style="display:flex;align-items:center;gap:8px;">
+          <span>Zoom:</span>
+          <button id="zoomOut">-</button>
+          <span id="zoomLabel" style="min-width:44px;text-align:center;">78%</span>
+          <button id="zoomIn">+</button>
+        </div>
+      </div>
+      <div class="canvas-scroll" id="canvasScroll"></div>
     </section>
-    <section class="page" id="page2" data-page="2">
-     <div class="page-number"><span>SASHA MARTENS</span><span>73</span></div>
-    </section>
-   </div>
-  </div>
- </main>
- <aside class="panel">
-  <h3>Properties</h3>
-  <div id="emptyProps" class="hint">Pilih objek pada halaman untuk mengatur posisi, ukuran, tipografi, warna, dan kontennya. Gunakan Text untuk membuat bingkai teks.</div>
-  <div id="props" class="hidden">
-   <h4>Transform</h4>
-   <div class="grid2">
-    <label class="field"><span>X (px)</span><input id="px" type="number"></label>
-    <label class="field"><span>Y (px)</span><input id="py" type="number"></label>
-    <label class="field"><span>Width (px)</span><input id="pw" type="number"></label>
-    <label class="field"><span>Height (px)</span><input id="ph" type="number"></label>
-   </div>
-   <h4>Typography</h4>
-   <label class="field"><span>Font family</span><select id="font"><option value="Georgia,serif">Georgia / Serif</option><option value="Arial,sans-serif">Arial / Sans</option><option value="'Times New Roman',serif">Times New Roman</option><option value="Palatino,serif">Palatino</option></select></label>
-   <div class="grid2">
-    <label class="field"><span>Font size</span><input id="size" type="number" min="6" max="120" value="18"></label>
-    <label class="field"><span>Line height</span><input id="leading" type="number" min="1" max="3" step=".05" value="1.3"></label>
-   </div>
-   <div class="grid2">
-    <label class="field"><span>Word spacing</span><input id="word" type="number" step=".1" value="0"></label>
-    <label class="field"><span>Paragraph gap</span><input id="para" type="number" step="1" value="12"></label>
-   </div>
-   <label class="field"><span>Alignment</span><select id="align"><option value="justify">Justified</option><option value="left">Left</option><option value="center">Center</option><option value="right">Right</option></select></label>
-   <div class="grid2">
-    <label class="field"><span>Text color</span><input id="color" type="color" value="#202124"></label>
-    <label class="field"><span>Background</span><input id="fill" type="color" value="#ffffff"></label>
-   </div>
-   <label class="field"><span>Text content (preserves wording)</span><textarea id="content"></textarea></label>
-   <div class="rowbtn"><button id="bold">Bold</button><button id="italic">Italic</button></div>
-   <h4>Image</h4>
-   <button id="replaceImage" style="width:100%">Replace selected image</button>
-  </div>
-  <div class="hint">Editorial baseline: justified body copy, 125–135% leading, neutral word spacing, readable column width, and consistent paragraph rhythm. This is an independent browser-based layout editor, not Adobe InDesign.</div>
- </aside>
+  </main>
 </div>
-<div class="status"><span id="statusText">Untitled spread · 2 pages · 560 × 790 px</span><span>RuangTulis Studio 1.0</span></div>
-<input id="imageFile" type="file" accept="image/*">
-<input id="projectFile" type="file" accept="application/json">
+
+<div id="measureSandbox"></div>
+
 <script>
-(()=>{
- const $=id=>document.getElementById(id), pages=[$('page1'),$('page2')];
- let selected=null, tool='select',idCount=0,drag=null,scale=.75;
- const objects=()=>[...document.querySelectorAll('.element')];
- function select(el){
-  if(selected)selected.classList.remove('selected');
-  selected=el;if(selected)selected.classList.add('selected');
-  $('emptyProps').classList.toggle('hidden',!!selected);$('props').classList.toggle('hidden',!selected);
-  $('selectionLabel').textContent=selected?(selected.classList.contains('textframe')?'Text frame': 'Image frame')+' selected':'No selection';
-  if(selected)syncProps();
- }
- function pageOf(el){return el.parentElement}
- function addText(page=pages[1],text='Double-click to edit this text frame',x=40,y=45,w=460,h=150){
-  const el=document.createElement('div');el.className='element textframe';el.contentEditable='false';el.textContent=text;
-  el.dataset.id=++idCount;Object.assign(el.style,{left:x+'px',top:y+'px',width:w+'px',height:h+'px',fontFamily:'Georgia,serif',fontSize:'18px',lineHeight:'1.3',wordSpacing:'0px',textAlign:'justify',color:'#202124',backgroundColor:'transparent'});
-  page.append(el);wire(el);select(el);return el;
- }
- function addImage(page=pages[0],src='',x=30,y=40,w=500,h=500){
-  const el=document.createElement('div');el.className='element imageframe';el.dataset.id=++idCount;
-  const im=document.createElement('img');if(src)im.src=src;el.append(im);
-  Object.assign(el.style,{left:x+'px',top:y+'px',width:w+'px',height:h+'px'});
-  page.append(el);wire(el);select(el);return el;
- }
- function wire(el){
-  el.addEventListener('pointerdown',e=>{
-   if(tool==='text'&&el.classList.contains('textframe')){e.stopPropagation();select(el);el.contentEditable='true';el.focus();return}
-   if(tool!=='select')return;e.stopPropagation();select(el);
-   const rect=el.getBoundingClientRect(),pr=pageOf(el).getBoundingClientRect();
-   const resize=e.clientX>rect.right-13&&e.clientY>rect.bottom-13;
-   drag={el,startX:e.clientX,startY:e.clientY,left:parseFloat(el.style.left),top:parseFloat(el.style.top),width:parseFloat(el.style.width),height:parseFloat(el.style.height),resize,pr};
-   el.setPointerCapture(e.pointerId);
+(function () {
+  const SAMPLE_TEXT = `# Kota yang Bernapas di Balik Kanopi
+## Bagaimana desain ruang publik tropis menata ulang ritme hidup urban
+
+Sebuah pendekatan arsitektur lanskap kini menggeser fokus dari sekadar estetika fasad menuju kenyamanan termal, penyerapan air, dan konektivitas pejalan kaki sepanjang hari.
+
+Di banyak kota padat, trotoar sering diperlakukan sebagai sisa ruang antara aspal dan pagar. Padahal, koridor hijau yang dirancang dengan proporsi teduh yang tepat mampu menurunkan suhu mikro hingga beberapa derajat sekaligus memperpanjang waktu interaksi warga.
+
+Strategi kanopi berlapis memadukan pohon peneduh berakar dalam dengan vegetasi bawah yang menyaring debu jalanan. Hasilnya bukan hanya bayangan, melainkan mikro-ekosistem yang menjaga kelembapan tanah saat musim kemarau.
+
+> "Ruang kota terbaik adalah ruang yang membuat orang ingin berjalan kaki tanpa merasa dikejar waktu."
+
+Pencahayaan malam hari juga mengalami kalibrasi ulang. Lampu berarah rendah mengurangi polusi cahaya ke langit sambil mempertahankan visibilitas pada titik penyeberangan dan bangku taman.
+
+Pada level blok hunian, integrasi jalur sepeda terpisah dan kantong resapan biopori membantu mengurangi limpasan air hujan secara signifikan. Material permeabel di area plaza memberi keleluasaan bagi akar untuk bernapas.
+
+Kolaborasi antara perencana kota, botanikus, dan komunitas lokal memastikan pemeliharaan tidak berhenti setelah serah terima proyek. Taman yang dirawat bersama cenderung memiliki tingkat keamanan dan vitalitas sosial yang lebih tinggi.
+
+Ke depan, standar kualitas kota tidak lagi diukur dari ketinggian menara semata, melainkan dari seberapa adil akses terhadap udara sejuk, teduh, dan ruang berkumpul yang inklusif.`;
+
+  // Generate clean SVG data-URL placeholders so offline/initial demo works immediately
+  function makeSvgPhoto(label, sub, c1, c2) {
+    const svg = `<svg xmlns="http://www.w3.org/2000/svg" width="1200" height="800" viewBox="0 0 1200 800">
+      <defs>
+        <linearGradient id="g" x1="0" y1="0" x2="1" y2="1">
+          <stop offset="0%" stop-color="${c1}"/>
+          <stop offset="100%" stop-color="${c2}"/>
+        </linearGradient>
+      </defs>
+      <rect width="1200" height="800" fill="url(#g)"/>
+      <circle cx="940" cy="210" r="170" fill="rgba(255,255,255,0.12)"/>
+      <rect x="70" y="540" width="1060" height="190" fill="rgba(0,0,0,0.28)"/>
+      <text x="105" y="620" fill="#ffffff" font-family="Georgia,serif" font-size="44" font-weight="700">${label}</text>
+      <text x="105" y="675" fill="rgba(255,255,255,0.85)" font-family="sans-serif" font-size="24">${sub}</text>
+    </svg>`;
+    return "data:image/svg+xml;charset=utf-8," + encodeURIComponent(svg);
+  }
+
+  let mediaItems = [
+    {
+      id: "img-1",
+      name: "kanopi-kota-cover.jpg",
+      caption: "Kanopi vegetasi berlapis di koridor utama kota",
+      src: makeSvgPhoto("KANOPI TROPIKA", "Cover Hero · Komposisi Vertikal-Editorial", "#2c3e35", "#8f4b2e")
+    },
+    {
+      id: "img-2",
+      name: "plaza-resapan-spread.jpg",
+      caption: "Plaza publik dengan perkerasan permeabel dan jalur teduh",
+      src: makeSvgPhoto("OPENING SPREAD", "Komposisi Lebar · Ruang Publik & Air", "#1f3a47", "#4f7d76")
+    },
+    {
+      id: "img-3",
+      name: "lampu-jalur-pejalan.jpg",
+      caption: "Pencahayaan rendah silau pada jalur pejalan kaki malam hari",
+      src: makeSvgPhoto("DETAIL KORIDOR", "Sisipan Halaman Lanjutan · Kalibrasi Cahaya", "#3b2f2f", "#9e6b43")
+    }
+  ];
+
+  let zoom = 0.78;
+  let lastPagesHtml = [];
+
+  const el = {
+    manuscriptInput: document.getElementById("manuscriptInput"),
+    magTitle: document.getElementById("magTitle"),
+    magEdition: document.getElementById("magEdition"),
+    presetSelect: document.getElementById("presetSelect"),
+    paperSize: document.getElementById("paperSize"),
+    viewMode: document.getElementById("viewMode"),
+    leadingRange: document.getElementById("leadingRange"),
+    leadingVal: document.getElementById("leadingVal"),
+    wordSpacingRange: document.getElementById("wordSpacingRange"),
+    wordSpacingVal: document.getElementById("wordSpacingVal"),
+    paraSpacingRange: document.getElementById("paraSpacingRange"),
+    paraSpacingVal: document.getElementById("paraSpacingVal"),
+    colCountRange: document.getElementById("colCountRange"),
+    colCountVal: document.getElementById("colCountVal"),
+    accentColor: document.getElementById("accentColor"),
+    dropzone: document.getElementById("dropzone"),
+    imageInput: document.getElementById("imageInput"),
+    mediaList: document.getElementById("mediaList"),
+    canvasScroll: document.getElementById("canvasScroll"),
+    statusText: document.getElementById("statusText"),
+    zoomLabel: document.getElementById("zoomLabel"),
+    sandbox: document.getElementById("measureSandbox")
+  };
+
+  el.manuscriptInput.value = SAMPLE_TEXT;
+
+  // Tabs
+  document.querySelectorAll(".tab").forEach(btn => {
+    btn.addEventListener("click", () => {
+      document.querySelectorAll(".tab").forEach(t => t.classList.remove("active"));
+      document.querySelectorAll(".tab-panel").forEach(p => p.classList.remove("active"));
+      btn.classList.add("active");
+      document.getElementById("tab-" + btn.dataset.tab).classList.add("active");
+    });
   });
-  el.addEventListener('dblclick',()=>{if(el.classList.contains('textframe')){select(el);el.contentEditable='true';el.focus()}});
-  el.addEventListener('blur',()=>{if(el.classList.contains('textframe'))el.contentEditable='false'});
- }
- document.addEventListener('pointermove',e=>{
-  if(!drag)return;const d=drag,dx=(e.clientX-d.startX)/scale,dy=(e.clientY-d.startY)/scale;
-  if(d.resize){d.el.style.width=Math.max(30,d.width+dx)+'px';d.el.style.height=Math.max(24,d.height+dy)+'px'}
-  else{d.el.style.left=Math.max(0,d.left+dx)+'px';d.el.style.top=Math.max(0,d.top+dy)+'px'}
-  syncBar();
- });
- document.addEventListener('pointerup',()=>{if(drag){drag=null;syncProps()}});
- pages.forEach(p=>p.addEventListener('pointerdown',e=>{
-  if(e.target!==p)return;
-  const r=p.getBoundingClientRect(),x=(e.clientX-r.left)/scale,y=(e.clientY-r.top)/scale;
-  if(tool==='text')addText(p,'Ketik teks di sini',x,y,260,140);
-  else if(tool==='image')$('imageFile').click();
-  else select(null);
- }));
- function val(id){return $(id).value}
- function syncBar(){
-  if(!selected)return;const fields={x:'left',y:'top',w:'width',h:'height'};
-  for(const [id,prop] of Object.entries(fields))$(id).value=Math.round(parseFloat(selected.style[prop])||0);
- }
- function syncProps(){
-  if(!selected)return;syncBar();
-  $('px').value=Math.round(parseFloat(selected.style.left)||0);$('py').value=Math.round(parseFloat(selected.style.top)||0);
-  $('pw').value=Math.round(parseFloat(selected.style.width)||0);$('ph').value=Math.round(parseFloat(selected.style.height)||0);
-  const t=selected.classList.contains('textframe');
-  ['font','size','leading','word','para','align','color','fill','content','bold','italic'].forEach(id=>$(id).disabled=!t);
-  if(t){
-   $('font').value=selected.style.fontFamily||'Georgia,serif';$('size').value=parseFloat(selected.style.fontSize)||18;
-   $('leading').value=parseFloat(selected.style.lineHeight)||1.3;$('word').value=parseFloat(selected.style.wordSpacing)||0;
-   $('para').value=selected.dataset.para||12;$('align').value=selected.style.textAlign||'justify';
-   $('color').value=toHex(selected.style.color)||'#202124';$('fill').value=toHex(selected.style.backgroundColor)||'#ffffff';
-   $('content').value=selected.innerText;
-  }else $('content').value='';
- }
- function toHex(c){if(!c||c==='transparent')return '#ffffff';let m=c.match(/\d+/g);return m&&m.length>=3?'#'+m.slice(0,3).map(v=>(+v).toString(16).padStart(2,'0')).join(''):'#ffffff'}
- function updateGeom(id,prop){if(selected){selected.style[prop]=Math.max(0,Number($(id).value)||0)+'px';syncBar()}}
- [['px','left'],['py','top'],['pw','width'],['ph','height']].forEach(([id,p])=>$(id).addEventListener('input',()=>updateGeom(id,({left:'left',top:'top',width:'width',height:'height'})[p])));
- [['x','left'],['y','top'],['w','width'],['h','height']].forEach(([id,p])=>$(id).addEventListener('change',()=>updateGeom(id,p)));
- const styleMap={font:'fontFamily',size:'fontSize',leading:'lineHeight',word:'wordSpacing',align:'textAlign',color:'color',fill:'backgroundColor'};
- Object.entries(styleMap).forEach(([id,p])=>$(id).addEventListener('input',()=>{if(selected?.classList.contains('textframe')){selected.style[p]=id==='size'?val(id)+'px':id==='word'?val(id)+'px':val(id);}}));
- $('para').addEventListener('input',()=>{if(selected){selected.dataset.para=val('para');selected.querySelectorAll('p').forEach(p=>p.style.marginBottom=val('para')+'px')}});
- $('content').addEventListener('input',()=>{if(selected?.classList.contains('textframe'))selected.textContent=val('content')});
- $('bold').onclick=()=>{if(selected)selected.style.fontWeight=selected.style.fontWeight==='700'?'400':'700'};
- $('italic').onclick=()=>{if(selected)selected.style.fontStyle=selected.style.fontStyle==='italic'?'normal':'italic'};
- $('delete').onclick=()=>{if(selected){selected.remove();select(null)}};
- document.querySelectorAll('.tool[data-tool]').forEach(b=>b.onclick=()=>{tool=b.dataset.tool;document.querySelectorAll('.tool[data-tool]').forEach(x=>x.classList.toggle('active',x===b));$('statusText').textContent='Tool: '+tool});
- $('newText').onclick=()=>addText(pages[1]);$('addImage').onclick=()=>{tool='image';$('imageFile').click()};
- $('uploadDoc').onclick=()=>$('imageFile').click();$('replaceImage').onclick=()=>$('imageFile').click();
- $('imageFile').onchange=e=>{
-  const f=e.target.files[0];if(!f)return;const reader=new FileReader();reader.onload=()=>{
-   if(selected?.classList.contains('imageframe'))selected.querySelector('img').src=reader.result;
-   else addImage(pages[0],reader.result,25,25,510,650);
-   $('statusText').textContent='Image placed · '+f.name;
-  };reader.readAsDataURL(f);e.target.value='';
- };
- $('zoom').onchange=()=>{scale=parseInt(val('zoom'))/100;$('spread').style.transform=`scale(${scale})`;$('spread').style.transformOrigin='top center';$('stage').style.paddingBottom=(70+(1-scale)*800)+'px'};
- function project(){
-  return {version:1,pages:pages.map(p=>({className:p.className,objects:[...p.querySelectorAll('.element')].map(el=>({type:el.classList.contains('textframe')?'text':'image',text:el.classList.contains('textframe')?el.innerText:null,src:el.classList.contains('imageframe')?el.querySelector('img').src:null,style:el.getAttribute('style'),para:el.dataset.para||12}))}))};
- }
- $('saveProject').onclick=()=>{const blob=new Blob([JSON.stringify(project(),null,2)],{type:'application/json'}),u=URL.createObjectURL(blob),a=document.createElement('a');a.href=u;a.download='ruangtulis-project.json';a.click();URL.revokeObjectURL(u)};
- $('projectFile').onchange=e=>{const f=e.target.files[0];if(!f)return;const r=new FileReader();r.onload=()=>{try{const data=JSON.parse(r.result);pages.forEach(p=>p.querySelectorAll('.element').forEach(x=>x.remove()));data.pages.forEach((pd,i)=>pd.objects.forEach(o=>{const el=o.type==='text'?addText(pages[i],o.text):addImage(pages[i],o.src);el.setAttribute('style',o.style||'');el.dataset.para=o.para||12;wire(el)}));select(null);$('statusText').textContent='Project loaded'}catch{alert('File project tidak valid')}};r.readAsText(f)};
- $('exportHtml').onclick=()=>{
-  const clone=$('spread').cloneNode(true);clone.style.transform='none';clone.querySelectorAll('.element').forEach(el=>{el.classList.remove('selected');el.contentEditable='false';el.style.outline='none'});
-  const css=`body{margin:20px;background:#eee}.spread{display:flex;margin:auto;width:max-content}.page{position:relative;width:560px;height:790px;background:white;overflow:hidden}.page.dark{background:#0f5967;color:white}.element{position:absolute}.textframe{white-space:pre-wrap;overflow:hidden}.imageframe img{width:100%;height:100%;object-fit:cover}`;
-  const doc='<!doctype html><html><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><style>'+css+'</style></head><body>'+clone.outerHTML+'</body></html>';
-  const b=new Blob([doc],{type:'text/html'}),u=URL.createObjectURL(b),a=document.createElement('a');a.href=u;a.download='ruangtulis-editorial-layout.html';a.click();URL.revokeObjectURL(u);
- };
- $('print').onclick=()=>window.print();
- $('projectFile').style.display='none';
- // Starter editorial layout frames with editable sample labels; user content is never rewritten automatically.
- const mast=addText(pages[0],'Sasha Martens',42,38,270,45);mast.style.cssText+=';font-family:Georgia,serif;font-size:27px;font-weight:bold;color:#fff;background:#17191e;padding:7px 14px';
- const hero=addText(pages[0],'The Long Game of Being Human',35,575,490,105);hero.style.cssText+=';font-family:Georgia,serif;font-size:43px;font-weight:bold;line-height:1.05;color:#fff;background:#17191e;padding:12px';
- const deck=addText(pages[0],'Place your original standfirst here.',42,685,470,58);deck.style.cssText+=';font-family:Georgia,serif;font-size:17px;font-style:italic;color:#fff';
- const col1=addText(pages[1],'Paste original article text here. Keep each paragraph separated by a blank line.',35,45,150,600);col1.style.cssText+=';font-size:13px;line-height:1.32;text-align:justify';
- const col2=addText(pages[1],'Add the next column of the original article here.',205,45,150,600);col2.style.cssText+=';font-size:13px;line-height:1.32;text-align:justify';
- const col3=addText(pages[1],'Use this column for the remaining original text, captions, or pull quotes.',375,45,150,600);col3.style.cssText+=';font-size:13px;line-height:1.32;text-align:justify';
- select(null);$('statusText').textContent='Untitled spread · 2 pages · 560 × 790 px · Starter grid loaded';
+
+  // Media Upload
+  function handleFiles(files) {
+    Array.from(files).forEach(file => {
+      if (!file.type.startsWith("image/")) return;
+      const reader = new FileReader();
+      reader.onload = () => {
+        const cleanName = file.name.replace(/\.[^.]+$/, "").replace(/[-_]+/g, " ");
+        mediaItems.push({
+          id: "img-" + Date.now() + "-" + Math.random().toString(36).slice(2, 6),
+          name: file.name,
+          caption: cleanName.charAt(0).toUpperCase() + cleanName.slice(1),
+          src: reader.result
+        });
+        renderMediaList();
+        runAutoLayout();
+      };
+      reader.readAsDataURL(file);
+    });
+  }
+
+  el.dropzone.addEventListener("click", () => el.imageInput.click());
+  el.imageInput.addEventListener("change", e => handleFiles(e.target.files));
+  el.dropzone.addEventListener("dragover", e => { e.preventDefault(); el.dropzone.classList.add("dragover"); });
+  el.dropzone.addEventListener("dragleave", () => el.dropzone.classList.remove("dragover"));
+  el.dropzone.addEventListener("drop", e => {
+    e.preventDefault();
+    el.dropzone.classList.remove("dragover");
+    handleFiles(e.dataTransfer.files);
+  });
+
+  function renderMediaList() {
+    el.mediaList.innerHTML = "";
+    mediaItems.forEach((m, idx) => {
+      const row = document.createElement("div");
+      row.className = "media-item";
+      row.innerHTML = `
+        <img src="${m.src}" alt="${escapeHtml(m.caption)}" />
+        <div class="media-meta">
+          <div class="media-title">${idx === 0 ? "[Cover] " : idx === 1 ? "[Spread] " : ""}${escapeHtml(m.name)}</div>
+          <div class="media-sub">${escapeHtml(m.caption)}</div>
+        </div>
+        <button data-del="${m.id}" title="Hapus">✕</button>
+      `;
+      row.querySelector("button").addEventListener("click", () => {
+        mediaItems = mediaItems.filter(x => x.id !== m.id);
+        renderMediaList();
+        runAutoLayout();
+      });
+      el.mediaList.appendChild(row);
+    });
+  }
+
+  // Hierarchy Parser (preserves every original word verbatim)
+  function parseManuscript(raw) {
+    const lines = raw.split(/\r?\n/);
+    let headline = el.magTitle.value.trim() || "Edisi Khusus";
+    let subheadline = "";
+    let standfirst = "";
+    const blocks = [];
+    let foundHeadline = false;
+    let foundSub = false;
+
+    for (const rawLine of lines) {
+      const line = rawLine;
+      const trimmed = line.trim();
+      if (!trimmed) continue;
+
+      if (!foundHeadline && /^#\s+/.test(trimmed)) {
+        headline = trimmed.replace(/^#\s+/, "");
+        foundHeadline = true;
+        continue;
+      }
+      if (!foundSub && /^##\s+/.test(trimmed)) {
+        subheadline = trimmed.replace(/^##\s+/, "");
+        foundSub = true;
+        continue;
+      }
+      if (/^>\s?/.test(trimmed)) {
+        const qText = trimmed.replace(/^>\s?/, "");
+        if (!standfirst && blocks.length === 0) {
+          standfirst = qText;
+        } else {
+          blocks.push({ type: "quote", text: qText });
+        }
+        continue;
+      }
+      if (!standfirst && blocks.length === 0 && trimmed.length < 280) {
+        standfirst = trimmed;
+        continue;
+      }
+      blocks.push({ type: "p", text: trimmed });
+    }
+
+    return { headline, subheadline, standfirst, blocks };
+  }
+
+  function applyDesignTokens() {
+    const preset = el.presetSelect.value;
+    const leading = Math.min(1.35, Math.max(1.25, parseFloat(el.leadingRange.value) || 1.32));
+    const wordSpacing = parseFloat(el.wordSpacingRange.value) || 0;
+    const paraSpacing = parseFloat(el.paraSpacingRange.value) || 0.85;
+    const colCount = parseInt(el.colCountRange.value, 10) || 2;
+    const isLetter = el.paperSize.value === "Letter";
+
+    el.leadingVal.textContent = Math.round(leading * 100) + "%";
+    el.wordSpacingVal.textContent = wordSpacing.toFixed(2) + "em";
+    el.paraSpacingVal.textContent = paraSpacing.toFixed(2) + "em";
+    el.colCountVal.textContent = colCount + (colCount === 1 ? " Kolom" : " Kolom");
+
+    const root = document.documentElement.style;
+    root.setProperty("--mag-leading", String(leading));
+    root.setProperty("--mag-word-spacing", wordSpacing + "em");
+    root.setProperty("--mag-para-spacing", paraSpacing + "em");
+    root.setProperty("--mag-col-count", String(colCount));
+    root.setProperty("--mag-accent", el.accentColor.value);
+    root.setProperty("--mag-page-w", isLetter ? "215.9mm" : "210mm");
+    root.setProperty("--mag-page-h", isLetter ? "279.4mm" : "297mm");
+
+    if (preset === "modern") {
+      root.setProperty("--mag-font-display", '"Inter", "Helvetica Neue", Arial, sans-serif');
+      root.setProperty("--mag-font-body", '"Inter", "Helvetica Neue", Arial, sans-serif');
+      root.setProperty("--mag-bg", "#ffffff");
+    } else if (preset === "monograph") {
+      root.setProperty("--mag-font-display", '"Times New Roman", Georgia, serif');
+      root.setProperty("--mag-font-body", '"Georgia", serif');
+      root.setProperty("--mag-bg", "#f4f2ed");
+    } else {
+      root.setProperty("--mag-font-display", '"Georgia", "Times New Roman", serif');
+      root.setProperty("--mag-font-body", '"Inter", "Segoe UI", system-ui, sans-serif');
+      root.setProperty("--mag-bg", "#faf8f5");
+    }
+  }
+
+  function buildFigureHtml(media, cls = "", label = "Foto") {
+    if (!media) return "";
+    return `<figure class="mag-figure ${cls}">
+      <img src="${media.src}" alt="${escapeHtml(media.caption)}" />
+      <figcaption><strong>${escapeHtml(label)}</strong>${escapeHtml(media.caption)}</figcaption>
+    </figure>`;
+  }
+
+  function measureOverflow(innerHtml, colCount) {
+    const pageW = el.paperSize.value === "Letter" ? "215.9mm" : "210mm";
+    const pageH = el.paperSize.value === "Letter" ? "279.4mm" : "297mm";
+    el.sandbox.innerHTML = `
+      <div class="mag-page recto" style="width:${pageW};height:${pageH};">
+        <div class="page-inner" style="--mag-col-count:${colCount};">${innerHtml}</div>
+      </div>
+    `;
+    const box = el.sandbox.querySelector(".page-inner");
+    return box.scrollHeight > box.clientHeight + 2;
+  }
+
+  function runAutoLayout() {
+    applyDesignTokens();
+    const doc = parseManuscript(el.manuscriptInput.value);
+    const magName = el.magTitle.value.trim() || "MAJALAH";
+    const edition = el.magEdition.value.trim() || "Edisi Khusus";
+    const colCount = parseInt(el.colCountRange.value, 10) || 2;
+
+    const coverMedia = mediaItems[0] || null;
+    const spreadMedia = mediaItems[1] || mediaItems[0] || null;
+    const extraMedia = mediaItems.slice(2);
+
+    const pages = [];
+
+    // 1. COVER (Page 1)
+    const coverHtml = `
+      <div class="cover-hero" style="${coverMedia ? `background-image:url('${coverMedia.src}')` : ""}">
+        <div class="cover-kicker">
+          <span>${escapeHtml(magName)}</span>
+          <span>${escapeHtml(edition)}</span>
+        </div>
+        <div>
+          <h1 class="cover-title">${escapeHtml(doc.headline)}</h1>
+          ${doc.standfirst ? `<div class="cover-standfirst">${escapeHtml(doc.standfirst)}</div>` : ""}
+        </div>
+      </div>
+    `;
+    pages.push({ kind: "cover", folio: null, html: coverHtml });
+
+    // 2. OPENING SPREAD (Pages 2 & 3)
+    const leftSpreadHtml = `
+      <div class="running-header">
+        <span>${escapeHtml(magName)}</span>
+        <span>FEATURE SPREAD</span>
+      </div>
+      <div class="kicker">Laporan Utama</div>
+      <h1 class="headline">${escapeHtml(doc.headline)}</h1>
+      ${doc.subheadline ? `<div class="subheadline">${escapeHtml(doc.subheadline)}</div>` : ""}
+      ${doc.standfirst ? `<div class="standfirst">${escapeHtml(doc.standfirst)}</div>` : ""}
+      ${spreadMedia ? buildFigureHtml(spreadMedia, "spread-hero", "Spread") : ""}
+    `;
+    pages.push({ kind: "spread-left", folio: 2, html: leftSpreadHtml });
+
+    // Queue of remaining blocks + auto-injected extra images
+    const queue = [];
+    doc.blocks.forEach((b, i) => {
+      queue.push(b);
+      if (extraMedia.length > 0 && (i + 1) % 3 === 0) {
+        const img = extraMedia[(Math.floor(i / 3)) % extraMedia.length];
+        queue.push({ type: "img", media: img });
+      }
+    });
+
+    // Helper to paginate a queue into a page
+    function fillPage(kind, folio, includeHeader, startIndex) {
+      let idx = startIndex;
+      const headerHtml = includeHeader ? `
+        <div class="running-header">
+          <span>${escapeHtml(doc.headline)}</span>
+          <span>${escapeHtml(edition)}</span>
+        </div>` : "";
+
+      const accepted = [];
+      let isFirstPara = (kind === "spread-right");
+
+      while (idx < queue.length) {
+        const item = queue[idx];
+        let nodeHtml = "";
+        if (item.type === "quote") {
+          nodeHtml = `<blockquote class="pullquote">${escapeHtml(item.text)}</blockquote>`;
+        } else if (item.type === "img") {
+          nodeHtml = buildFigureHtml(item.media, "span-all", "Foto");
+        } else {
+          const dropClass = isFirstPara ? "dropcap" : "";
+          nodeHtml = `<p class="${dropClass}">${escapeHtml(item.text)}</p>`;
+          isFirstPara = false;
+        }
+
+        const candidate = `${headerHtml}<div class="flow-columns">${accepted.join("")}${nodeHtml}</div>`;
+        if (accepted.length > 0 && measureOverflow(candidate, colCount)) {
+          break;
+        }
+        accepted.push(nodeHtml);
+        idx++;
+      }
+
+      return {
+        nextIndex: idx,
+        page: {
+          kind,
+          folio,
+          html: `${headerHtml}<div class="flow-columns">${accepted.join("")}</div>`
+        }
+      };
+    }
+
+    let qIdx = 0;
+    let folio = 3;
+    const rightSpread = fillPage("spread-right", folio++, false, qIdx);
+    qIdx = rightSpread.nextIndex;
+    pages.push(rightSpread.page);
+
+    // 3. CONTINUATION PAGES (Auto Pagination)
+    while (qIdx < queue.length) {
+      const side = (folio % 2 === 0) ? "verso" : "recto";
+      const res = fillPage(side, folio++, true, qIdx);
+      if (res.nextIndex === qIdx) {
+        // Safety guard for oversized single block
+        const item = queue[qIdx++];
+        res.page.html = `<div class="flow-columns single-col"><p>${escapeHtml(item.text || "")}</p></div>`;
+      } else {
+        qIdx = res.nextIndex;
+      }
+      pages.push(res.page);
+    }
+
+    lastPagesHtml = pages.map((p, i) => renderPageElementHtml(p, magName, edition, i === pages.length - 1));
+    renderCanvas(pages, magName, edition);
+    el.statusText.textContent = `Auto Layout selesai: ${pages.length} halaman · ${doc.blocks.length} paragraf utuh · ${mediaItems.length} foto`;
+  }
+
+  function renderPageElementHtml(page, magName, edition) {
+    const cls = ["mag-page", page.kind].join(" ");
+    const footer = page.kind === "cover" ? "" : `
+      <div class="running-footer">
+        <span>${escapeHtml(magName)} — ${escapeHtml(edition)}</span>
+        <span class="folio-num">${page.folio ?? ""}</span>
+      </div>
+    `;
+    return `<article class="${cls}"><div class="page-inner">${page.html}</div>${footer}</article>`;
+  }
+
+  function renderCanvas(pages, magName, edition) {
+    el.canvasScroll.innerHTML = "";
+    const mode = el.viewMode.value;
+
+    const wrapPage = (p) => {
+      const tmp = document.createElement("div");
+      tmp.innerHTML = renderPageElementHtml(p, magName, edition);
+      const art = tmp.firstElementChild;
+      art.style.transform = `scale(${zoom})`;
+      art.style.marginBottom = `calc((var(--mag-page-h) * ${zoom}) - var(--mag-page-h))`;
+      return art;
+    };
+
+    if (mode === "single") {
+      pages.forEach(p => {
+        const row = document.createElement("div");
+        row.className = "spread-row single";
+        row.appendChild(wrapPage(p));
+        el.canvasScroll.appendChild(row);
+      });
+      return;
+    }
+
+    // Facing spreads: Cover alone, then (2,3), (4,5), ...
+    let i = 0;
+    while (i < pages.length) {
+      const row = document.createElement("div");
+      row.className = "spread-row";
+      if (pages[i].kind === "cover") {
+        row.appendChild(wrapPage(pages[i]));
+        i += 1;
+      } else {
+        row.appendChild(wrapPage(pages[i]));
+        if (i + 1 < pages.length) {
+          row.appendChild(wrapPage(pages[i + 1]));
+        }
+        i += 2;
+      }
+      el.canvasScroll.appendChild(row);
+    }
+  }
+
+  function exportStandaloneHtml() {
+    if (!lastPagesHtml.length) runAutoLayout();
+    const styles = document.querySelector("style").textContent;
+    const rootVars = [
+      "--mag-bg", "--mag-ink", "--mag-muted", "--mag-accent", "--mag-rule",
+      "--mag-font-display", "--mag-font-body", "--mag-leading", "--mag-word-spacing",
+      "--mag-para-spacing", "--mag-col-count", "--mag-col-gap", "--mag-page-w",
+      "--mag-page-h", "--mag-margin-top", "--mag-margin-bottom", "--mag-margin-inner", "--mag-margin-outer"
+    ].map(v => `${v}:${getComputedStyle(document.documentElement).getPropertyValue(v)};`).join("");
+
+    const docHtml = `<!DOCTYPE html>
+<html lang="id">
+<head>
+<meta charset="UTF-8" />
+<title>${escapeHtml(el.magTitle.value || "Magazine Export")}</title>
+<style>
+${styles}
+:root { ${rootVars} }
+body { background:#e8e5de; display:flex; flex-direction:column; align-items:center; gap:24px; padding:24px; margin:0; }
+.mag-page { transform:none !important; box-shadow:0 12px 30px rgba(0,0,0,.18); }
+@media print { body { background:#fff; padding:0; gap:0; } .mag-page { box-shadow:none; } }
+</style>
+</head>
+<body>
+${lastPagesHtml.join("\n")}
+</body>
+</html>`;
+
+    const blob = new Blob([docHtml], { type: "text/html;charset=utf-8" });
+    const url = URL.createObjectURL(blob);
+    const a = document.createElement("a");
+    a.href = url;
+    a.download = (el.magTitle.value.trim().toLowerCase().replace(/[^a-z0-9]+/g, "-") || "magazine") + ".html";
+    a.click();
+    URL.revokeObjectURL(url);
+  }
+
+  function escapeHtml(str) {
+    return String(str)
+      .replace(/&/g, "&amp;")
+      .replace(/</g, "&lt;")
+      .replace(/>/g, "&gt;")
+      .replace(/"/g, "&quot;");
+  }
+
+  // Controls
+  document.getElementById("btnAutoLayout").addEventListener("click", runAutoLayout);
+  document.getElementById("btnSample").addEventListener("click", () => {
+    el.manuscriptInput.value = SAMPLE_TEXT;
+    runAutoLayout();
+  });
+  document.getElementById("btnExportHtml").addEventListener("click", exportStandaloneHtml);
+  document.getElementById("btnPrintPdf").addEventListener("click", () => window.print());
+
+  [
+    el.presetSelect, el.paperSize, el.viewMode, el.leadingRange,
+    el.wordSpacingRange, el.paraSpacingRange, el.colCountRange,
+    el.accentColor, el.magTitle, el.magEdition
+  ].forEach(ctrl => ctrl.addEventListener("change", runAutoLayout));
+
+  [el.leadingRange, el.wordSpacingRange, el.paraSpacingRange, el.colCountRange]
+    .forEach(ctrl => ctrl.addEventListener("input", runAutoLayout));
+
+  document.getElementById("zoomIn").addEventListener("click", () => {
+    zoom = Math.min(1.4, +(zoom + 0.1).toFixed(2));
+    el.zoomLabel.textContent = Math.round(zoom * 100) + "%";
+    runAutoLayout();
+  });
+  document.getElementById("zoomOut").addEventListener("click", () => {
+    zoom = Math.max(0.45, +(zoom - 0.1).toFixed(2));
+    el.zoomLabel.textContent = Math.round(zoom * 100) + "%";
+    runAutoLayout();
+  });
+
+  renderMediaList();
+  runAutoLayout();
 })();
 </script>
-</body></html>
+</body>
+</html>
