@@ -1,0 +1,313 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>RuangTulis — Editor Artikel</title>
+<style>
+  :root {
+    --bg:#f4f5f7; --panel:#fff; --ink:#20242b; --muted:#68717e;
+    --line:#e3e6eb; --accent:#315ee8; --accent-soft:#edf1ff;
+    --radius:16px; --shadow:0 8px 28px rgba(27,39,61,.07);
+  }
+  * { box-sizing:border-box; }
+  body { margin:0; background:var(--bg); color:var(--ink); font:15px/1.5 Inter, ui-sans-serif, system-ui, -apple-system, "Segoe UI", sans-serif; }
+  header { background:#fff; border-bottom:1px solid var(--line); padding:15px clamp(16px,4vw,48px); display:flex; align-items:center; justify-content:space-between; gap:16px; position:sticky; top:0; z-index:5; }
+  .brand { display:flex; align-items:center; gap:10px; font-weight:800; letter-spacing:-.03em; font-size:19px; }
+  .brand-mark { width:30px;height:30px;border-radius:9px;background:var(--accent);color:white;display:grid;place-items:center;font-weight:800; }
+  .header-actions { display:flex; gap:8px; flex-wrap:wrap; }
+  button, .file-label { border:1px solid var(--line); background:white; color:var(--ink); padding:9px 13px; border-radius:10px; font:600 13px inherit; cursor:pointer; }
+  button:hover, .file-label:hover { border-color:#aab8ef; background:#fafbff; }
+  button.primary { background:var(--accent);color:#fff;border-color:var(--accent); }
+  button.primary:hover { background:#244fd0; }
+  .layout { display:grid; grid-template-columns:minmax(280px,350px) minmax(0,1fr); gap:22px; max-width:1440px; padding:24px clamp(14px,3vw,42px) 50px; margin:auto; align-items:start; }
+  aside { display:grid; gap:14px; }
+  .panel { background:var(--panel); border:1px solid var(--line); border-radius:var(--radius); box-shadow:var(--shadow); padding:18px; }
+  h2 { font-size:14px; margin:0 0 14px; letter-spacing:.01em; }
+  .sub { color:var(--muted); font-size:12px; margin:-8px 0 14px; }
+  label.field { display:block; font-size:12px; font-weight:700; color:#4e5866; margin:13px 0 6px; }
+  input[type="text"], input[type="number"], select, textarea { width:100%; border:1px solid var(--line); border-radius:9px; padding:10px 11px; color:var(--ink); background:#fff; font:inherit; outline:none; }
+  input:focus, select:focus, textarea:focus { border-color:#8da4fa; box-shadow:0 0 0 3px #315ee81a; }
+  textarea { resize:vertical; min-height:180px; line-height:1.55; }
+  .dropzone { border:1.5px dashed #bdc7d7; background:#fafbfe; border-radius:12px; padding:17px 12px; text-align:center; color:var(--muted); font-size:12px; cursor:pointer; }
+  .dropzone strong { color:var(--accent); display:block; font-size:13px; margin-bottom:3px; }
+  .dropzone input { display:none; }
+  .image-preview { width:100%; max-height:190px; object-fit:contain; border-radius:10px; margin-top:10px; display:none; background:#f1f3f6; }
+  .control { margin:13px 0; }
+  .control-head { display:flex; justify-content:space-between; gap:10px; align-items:center; font-size:12px; font-weight:700; color:#4e5866; margin-bottom:7px; }
+  output { color:var(--accent); font-variant-numeric:tabular-nums; }
+  input[type="range"] { width:100%; accent-color:var(--accent); }
+  .checks { display:grid; gap:10px; margin-top:13px; }
+  .check { display:flex; align-items:center; gap:9px; font-size:13px; color:#414a56; }
+  .check input { accent-color:var(--accent); }
+  .segmented { display:flex; gap:5px; background:#f1f3f7; padding:4px; border-radius:10px; }
+  .segmented button { flex:1; padding:7px 5px; border:0; background:transparent; font-size:12px; }
+  .segmented button.active { background:white; color:var(--accent); box-shadow:0 1px 4px #17233a18; }
+  main { min-width:0; }
+  .editor-top { display:flex; align-items:center; justify-content:space-between; gap:12px; margin:2px 2px 13px; }
+  .editor-top h1 { font-size:18px; margin:0; letter-spacing:-.02em; }
+  .status { font-size:12px; color:var(--muted); }
+  .paper-wrap { background:#e9ecf2; padding:clamp(14px,3vw,34px); border-radius:18px; min-height:70vh; overflow:auto; }
+  article.paper { background:white; max-width:850px; min-height:850px; margin:0 auto; padding:clamp(26px,5vw,66px); box-shadow:0 6px 30px #202b4012; color:#252a31; overflow-wrap:break-word; }
+  .paper h1 { font:700 2.1rem/1.15 Georgia,serif; letter-spacing:-.035em; margin:0 0 1.15em; text-align:left; }
+  .paper .hero { width:100%; max-height:430px; object-fit:cover; border-radius:5px; margin:0 0 1.5em; display:none; }
+  .paper .body-copy { font-family:Georgia, "Times New Roman", serif; font-size:18px; line-height:1.3; letter-spacing:normal; word-spacing:normal; text-align:justify; hyphens:auto; -webkit-hyphens:auto; -ms-hyphens:auto; }
+  .paper p { margin:0 0 1em; }
+  .paper p:last-child { margin-bottom:0; }
+  .paper .body-copy[contenteditable="true"]:focus { outline:2px solid #b8c7ff; outline-offset:8px; }
+  .paper .body-copy h2, .paper .body-copy h3 { text-align:left; line-height:1.2; margin:1.5em 0 .6em; }
+  .paper .body-copy ul, .paper .body-copy ol { text-align:left; padding-left:1.5em; }
+  .paper .body-copy blockquote { margin:1.2em 0; padding-left:1em; border-left:3px solid #cbd4e4; color:#596271; }
+  .empty { color:#8b94a2; font-style:italic; }
+  .note { background:var(--accent-soft); border-radius:10px; padding:10px 11px; font-size:11px; color:#42558f; line-height:1.5; margin-top:13px; }
+  .toast { position:fixed; bottom:20px; left:50%; transform:translateX(-50%); background:#20242b; color:white; padding:10px 15px; border-radius:10px; font-size:13px; opacity:0; pointer-events:none; transition:opacity .2s; z-index:20; }
+  .toast.show { opacity:1; }
+  @media(max-width:900px) { .layout { grid-template-columns:1fr; } aside { grid-template-columns:repeat(2,minmax(0,1fr)); } aside .wide { grid-column:1/-1; } .paper-wrap { min-height:50vh; } }
+  @media(max-width:560px) { aside { grid-template-columns:1fr; } header { align-items:flex-start; } .brand { font-size:16px; } .header-actions button { padding:8px 9px; } article.paper { padding:25px 21px; min-height:600px; } .paper .body-copy { font-size:17px; } }
+  @media print {
+    body { background:white; } header, aside, .editor-top, .status { display:none!important; }
+    .layout { display:block; padding:0; } .paper-wrap { background:white; padding:0; overflow:visible; }
+    article.paper { box-shadow:none; max-width:none; min-height:0; padding:0; }
+  }
+</style>
+</head>
+<body>
+<header>
+  <div class="brand"><span class="brand-mark">R</span> RuangTulis <span style="font-size:11px;color:#8a93a0;font-weight:600;letter-spacing:0">EDITOR ARTIKEL</span></div>
+  <div class="header-actions">
+    <button id="resetBtn">Atur ulang</button>
+    <button id="printBtn">Cetak / PDF</button>
+    <button class="primary" id="exportBtn">Ekspor HTML</button>
+  </div>
+</header>
+
+<div class="layout">
+  <aside>
+    <section class="panel wide">
+      <h2>01 · Konten artikel</h2>
+      <p class="sub">Tempel teks atau tulis artikel. Isi asli tidak akan diparafrasekan.</p>
+      <label class="field" for="titleInput">Judul artikel</label>
+      <input id="titleInput" type="text" placeholder="Tulis judul artikel…" />
+      <label class="field" for="articleInput">Isi artikel</label>
+      <textarea id="articleInput" placeholder="Tempel atau tulis artikel di sini…"></textarea>
+      <button class="primary" id="applyBtn" style="width:100%;margin-top:10px">Terapkan ke pratinjau</button>
+      <div class="note">Pemisahan paragraf mengikuti baris kosong. Editor hanya mengatur tata letak dan jarak, bukan menulis ulang isi.</div>
+    </section>
+
+    <section class="panel">
+      <h2>02 · Gambar artikel</h2>
+      <label class="dropzone" for="imageInput"><strong>＋ Unggah gambar</strong>JPG, PNG, WEBP · pilih file atau seret ke sini<input id="imageInput" type="file" accept="image/*"></label>
+      <img id="uploadedImage" class="image-preview" alt="Pratinjau gambar yang diunggah">
+      <button id="removeImage" style="width:100%;margin-top:8px;display:none">Hapus gambar</button>
+      <label class="field" for="imageAlt">Deskripsi gambar (alt text)</label>
+      <input id="imageAlt" type="text" placeholder="Deskripsi singkat gambar">
+    </section>
+
+    <section class="panel">
+      <h2>03 · Tipografi & jarak</h2>
+      <div class="control">
+        <div class="control-head"><label for="fontSize">Ukuran font isi</label><output id="fontSizeOut">18 px</output></div>
+        <input id="fontSize" type="range" min="15" max="24" value="18">
+      </div>
+      <div class="control">
+        <div class="control-head"><label for="lineHeight">Line spacing</label><output id="lineHeightOut">130% · disarankan</output></div>
+        <input id="lineHeight" type="range" min="125" max="150" value="130">
+      </div>
+      <div class="control">
+        <div class="control-head"><label for="paragraphSpace">Jarak antarparagraf</label><output id="paragraphSpaceOut">1.0 em</output></div>
+        <input id="paragraphSpace" type="range" min="50" max="180" value="100">
+      </div>
+      <div class="control">
+        <div class="control-head"><label for="wordSpace">Word spacing</label><output id="wordSpaceOut">0 px</output></div>
+        <input id="wordSpace" type="range" min="-0.2" max="1" step="0.1" value="0">
+      </div>
+      <div class="control">
+        <div class="control-head"><label for="letterSpace">Letter spacing</label><output id="letterSpaceOut">0 px</output></div>
+        <input id="letterSpace" type="range" min="-0.2" max="0.5" step="0.1" value="0">
+      </div>
+      <div class="note">Line spacing awal 130% (rentang yang disarankan 125–135%). Word spacing dijaga netral agar teks tidak tampak renggang atau padat.</div>
+    </section>
+
+    <section class="panel">
+      <h2>04 · Perataan & kolom</h2>
+      <label class="field">Text alignment</label>
+      <div class="segmented" id="alignGroup">
+        <button data-align="justify" class="active">Justify</button>
+        <button data-align="left">Kiri</button>
+        <button data-align="center">Tengah</button>
+      </div>
+      <div class="checks">
+        <label class="check"><input id="hyphenation" type="checkbox" checked> Aktifkan hyphenation</label>
+        <label class="check"><input id="widowControl" type="checkbox" checked> Seimbangkan pemenggalan baris</label>
+      </div>
+      <div class="control" style="margin-top:17px">
+        <div class="control-head"><label for="columnWidth">Lebar kolom teks</label><output id="columnWidthOut">100%</output></div>
+        <input id="columnWidth" type="range" min="65" max="100" value="100">
+      </div>
+      <label class="field" for="fontFamily">Jenis huruf isi</label>
+      <select id="fontFamily">
+        <option value='Georgia, "Times New Roman", serif'>Serif editorial</option>
+        <option value='Arial, Helvetica, sans-serif'>Sans-serif</option>
+        <option value='"Palatino Linotype", Palatino, serif'>Palatino</option>
+        <option value='"Times New Roman", serif'>Times New Roman</option>
+      </select>
+    </section>
+  </aside>
+
+  <main>
+    <div class="editor-top">
+      <h1>Pratinjau artikel</h1>
+      <span class="status" id="status">Siap mengedit · perubahan tampil langsung</span>
+    </div>
+    <div class="paper-wrap">
+      <article class="paper" id="paper" lang="id">
+        <h1 id="previewTitle" style="display:none"></h1>
+        <img id="previewImage" class="hero" alt="">
+        <div id="previewBody" class="body-copy"><p class="empty">Pratinjau artikel akan muncul di sini. Tambahkan judul dan isi artikel pada panel Konten artikel.</p></div>
+      </article>
+    </div>
+  </main>
+</div>
+<div class="toast" id="toast" role="status"></div>
+
+<script>
+(() => {
+  const $ = id => document.getElementById(id);
+  const controls = ['fontSize','lineHeight','paragraphSpace','wordSpace','letterSpace','columnWidth'];
+  let imageData = '';
+
+  function showToast(message) {
+    const toast = $('toast'); toast.textContent = message; toast.classList.add('show');
+    clearTimeout(showToast.timer); showToast.timer = setTimeout(() => toast.classList.remove('show'), 2200);
+  }
+
+  function escapeHTML(value) {
+    return value.replace(/[&<>"']/g, c => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+  }
+
+  function textToParagraphs(text) {
+    const normalized = text.replace(/\r\n?/g, '\n').trim();
+    if (!normalized) return '<p class="empty">Belum ada isi artikel. Masukkan teks di panel sebelah kiri.</p>';
+    return normalized.split(/\n\s*\n/).map(block => {
+      const safe = escapeHTML(block).replace(/\n/g, '<br>');
+      return `<p>${safe}</p>`;
+    }).join('');
+  }
+
+  function renderContent() {
+    const title = $('titleInput').value.trim();
+    $('previewTitle').textContent = title;
+    $('previewTitle').style.display = title ? 'block' : 'none';
+    $('previewBody').innerHTML = textToParagraphs($('articleInput').value);
+    $('status').textContent = 'Pratinjau diperbarui · karakter teks dipertahankan';
+  }
+
+  function applyStyles() {
+    const body = $('previewBody');
+    const font = Number($('fontSize').value);
+    const line = Number($('lineHeight').value) / 100;
+    const para = Number($('paragraphSpace').value) / 100;
+    const word = Number($('wordSpace').value);
+    const letter = Number($('letterSpace').value);
+    const width = Number($('columnWidth').value);
+    body.style.fontSize = font + 'px';
+    body.style.lineHeight = line;
+    body.style.letterSpacing = letter + 'px';
+    body.style.wordSpacing = word + 'px';
+    body.style.textAlign = document.querySelector('#alignGroup button.active').dataset.align;
+    body.style.hyphens = $('hyphenation').checked ? 'auto' : 'none';
+    body.style.webkitHyphens = $('hyphenation').checked ? 'auto' : 'none';
+    body.style.maxWidth = width + '%';
+    body.style.marginInline = 'auto';
+    body.querySelectorAll('p').forEach(p => p.style.marginBottom = para + 'em');
+    body.style.fontFamily = $('fontFamily').value;
+    body.style.orphans = $('widowControl').checked ? '3' : '1';
+    body.style.widows = $('widowControl').checked ? '3' : '1';
+    $('fontSizeOut').textContent = font + ' px';
+    $('lineHeightOut').textContent = Math.round(line*100) + '%' + (line >= 1.25 && line <= 1.35 ? ' · disarankan' : '');
+    $('paragraphSpaceOut').textContent = para.toFixed(1) + ' em';
+    $('wordSpaceOut').textContent = word.toFixed(1) + ' px';
+    $('letterSpaceOut').textContent = letter.toFixed(1) + ' px';
+    $('columnWidthOut').textContent = width + '%';
+  }
+
+  $('applyBtn').addEventListener('click', () => { renderContent(); applyStyles(); showToast('Artikel diterapkan ke pratinjau'); });
+  $('articleInput').addEventListener('input', () => { renderContent(); applyStyles(); });
+  $('titleInput').addEventListener('input', renderContent);
+  controls.forEach(id => $(id).addEventListener('input', applyStyles));
+  ['hyphenation','widowControl','fontFamily'].forEach(id => $(id).addEventListener('change', applyStyles));
+  document.querySelectorAll('#alignGroup button').forEach(btn => btn.addEventListener('click', () => {
+    document.querySelectorAll('#alignGroup button').forEach(b => b.classList.toggle('active', b === btn));
+    applyStyles();
+  }));
+
+  $('imageInput').addEventListener('change', event => {
+    const file = event.target.files && event.target.files[0];
+    if (!file) return;
+    if (!file.type.startsWith('image/')) { showToast('Pilih file gambar yang valid.'); return; }
+    const reader = new FileReader();
+    reader.onload = () => {
+      imageData = reader.result;
+      $('uploadedImage').src = imageData; $('uploadedImage').style.display = 'block';
+      $('previewImage').src = imageData; $('previewImage').alt = $('imageAlt').value || 'Gambar artikel';
+      $('previewImage').style.display = 'block'; $('removeImage').style.display = 'block';
+      showToast('Gambar berhasil ditambahkan');
+    };
+    reader.readAsDataURL(file);
+  });
+  $('imageAlt').addEventListener('input', () => $('previewImage').alt = $('imageAlt').value);
+  $('removeImage').addEventListener('click', () => {
+    imageData = ''; $('imageInput').value = ''; $('uploadedImage').removeAttribute('src');
+    $('uploadedImage').style.display = 'none'; $('previewImage').removeAttribute('src');
+    $('previewImage').style.display = 'none'; $('removeImage').style.display = 'none';
+  });
+
+  $('dropzone');
+  const dz = document.querySelector('.dropzone');
+  ['dragenter','dragover'].forEach(type => dz.addEventListener(type, e => { e.preventDefault(); dz.style.borderColor = '#315ee8'; }));
+  ['dragleave','drop'].forEach(type => dz.addEventListener(type, e => { e.preventDefault(); dz.style.borderColor = ''; }));
+  dz.addEventListener('drop', e => {
+    const file = e.dataTransfer.files[0];
+    if (file && file.type.startsWith('image/')) {
+      const transfer = new DataTransfer(); transfer.items.add(file); $('imageInput').files = transfer.files;
+      $('imageInput').dispatchEvent(new Event('change'));
+    }
+  });
+
+  $('printBtn').addEventListener('click', () => window.print());
+  $('resetBtn').addEventListener('click', () => {
+    if (!confirm('Atur ulang artikel dan semua pengaturan?')) return;
+    $('titleInput').value = ''; $('articleInput').value = '';
+    $('fontSize').value = 18; $('lineHeight').value = 130; $('paragraphSpace').value = 100;
+    $('wordSpace').value = 0; $('letterSpace').value = 0; $('columnWidth').value = 100;
+    $('hyphenation').checked = true; $('widowControl').checked = true;
+    $('fontFamily').selectedIndex = 0;
+    document.querySelectorAll('#alignGroup button').forEach(b => b.classList.toggle('active', b.dataset.align === 'justify'));
+    $('removeImage').click(); renderContent(); applyStyles(); showToast('Editor diatur ulang');
+  });
+
+  $('exportBtn').addEventListener('click', () => {
+    const title = $('titleInput').value.trim() || 'Artikel';
+    const bodyHTML = textToParagraphs($('articleInput').value);
+    const imageHTML = imageData ? `<img src="${imageData}" alt="${escapeHTML($('imageAlt').value)}" style="width:100%;height:auto;margin:0 0 1.5em">` : '';
+    const align = document.querySelector('#alignGroup button.active').dataset.align;
+    const css = `
+      body{max-width:850px;margin:50px auto;padding:0 28px;color:#252a31}
+      h1{font:700 2.1rem/1.15 Georgia,serif;margin:0 0 1.15em}
+      .body{font-family:${$('fontFamily').value};font-size:${$('fontSize').value}px;line-height:${Number($('lineHeight').value)/100};letter-spacing:${$('letterSpace').value}px;word-spacing:${$('wordSpace').value}px;text-align:${align};hyphens:${$('hyphenation').checked?'auto':'none'};max-width:${$('columnWidth').value}%;margin:auto}
+      p{margin:0 0 ${Number($('paragraphSpace').value)/100}em}
+      @media(max-width:600px){body{margin:24px auto;padding:0 18px}}
+    `;
+    const documentHTML = `<!DOCTYPE html><html lang="id"><head><meta charset="UTF-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>${escapeHTML(title)}</title><style>${css}</style></head><body><h1>${escapeHTML(title)}</h1>${imageHTML}<main class="body">${bodyHTML}</main></body></html>`;
+    const blob = new Blob([documentHTML], {type:'text/html;charset=utf-8'});
+    const url = URL.createObjectURL(blob); const a = document.createElement('a');
+    a.href = url; a.download = title.toLowerCase().replace(/[^a-z0-9]+/g,'-').replace(/^-|-$/g,'') + '.html';
+    document.body.appendChild(a); a.click(); a.remove(); URL.revokeObjectURL(url);
+    showToast('File HTML berhasil diekspor');
+  });
+
+  renderContent(); applyStyles();
+})();
+</script>
+</body>
+</html>
