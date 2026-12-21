@@ -1,9 +1,9 @@
 <!DOCTYPE html>
-<html lang="id">
+<html lang="en">
 <head>
 <meta charset="UTF-8" />
 <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-<title>Editorial Auto-Magazine Studio — HTML & Print PDF Editor</title>
+<title>Editorial Auto-Magazine Studio — Collage Reference</title>
 <style>
   :root {
     --ui-bg: #111317;
@@ -11,677 +11,265 @@
     --ui-border: #2a2f3a;
     --ui-text: #e8ecf2;
     --ui-muted: #9aa3b2;
-    --ui-accent: #d95d39;
-    --ui-accent-hover: #e66d4a;
-    --desk-bg: #262a33;
+    --ui-accent: #e09a1e;
+    --desk-bg: #20242c;
 
-    /* Magazine Design Tokens (Updated dynamically by JS) */
-    --mag-bg: #faf8f5;
-    --mag-ink: #171717;
-    --mag-muted: #5c5955;
-    --mag-accent: #b83b1e;
-    --mag-rule: #d8d2c7;
-    --mag-font-display: "Georgia", "Times New Roman", serif;
-    --mag-font-body: "Inter", "Segoe UI", system-ui, -apple-system, sans-serif;
+    /* Collage Reference Tokens */
+    --ref-slate: #4f6d7d;
+    --ref-paper: #f7f6f2;
+    --ref-kraft: #cbb99a;
+    --ref-ochre: #e39e1c;
+    --ref-ink: #161719;
+    --ref-dark-strip: #1d1f22;
+
+    --mag-font-display: "Courier New", Courier, monospace;
+    --mag-font-body: "Inter", "Helvetica Neue", Arial, sans-serif;
     --mag-leading: 1.32;
     --mag-word-spacing: 0.02em;
-    --mag-para-spacing: 0.85em;
-    --mag-col-count: 2;
-    --mag-col-gap: 10mm;
+    --mag-para-spacing: 0.8em;
+    --mag-col-count: 3;
     --mag-page-w: 210mm;
     --mag-page-h: 297mm;
-    --mag-margin-top: 18mm;
-    --mag-margin-bottom: 18mm;
-    --mag-margin-inner: 20mm;
-    --mag-margin-outer: 16mm;
-    --mag-bleed: 0mm;
   }
 
   * { box-sizing: border-box; }
-
   html, body {
-    margin: 0;
-    padding: 0;
-    height: 100%;
-    background: var(--ui-bg);
-    color: var(--ui-text);
-    font-family: "Inter", system-ui, -apple-system, sans-serif;
-    font-size: 13px;
+    margin: 0; height: 100%;
+    background: var(--ui-bg); color: var(--ui-text);
+    font-family: var(--mag-font-body); font-size: 13px;
   }
 
-  /* App Shell */
-  .app {
-    display: grid;
-    grid-template-rows: 56px 1fr;
-    height: 100vh;
-    overflow: hidden;
-  }
-
-  /* Topbar */
+  .app { display: grid; grid-template-rows: 52px 1fr; height: 100vh; overflow: hidden; }
   .topbar {
-    display: flex;
-    align-items: center;
-    justify-content: space-between;
-    gap: 12px;
-    padding: 0 16px;
-    background: var(--ui-panel);
-    border-bottom: 1px solid var(--ui-border);
-    z-index: 20;
+    display: flex; align-items: center; justify-content: space-between; gap: 10px;
+    padding: 0 14px; background: var(--ui-panel); border-bottom: 1px solid var(--ui-border);
   }
+  .brand { display: flex; align-items: center; gap: 8px; font-weight: 700; }
+  .badge { background: var(--ref-ochre); color: #121316; font-size: 10px; padding: 2px 6px; border-radius: 4px; font-weight: 800; }
+  .actions { display: flex; gap: 8px; flex-wrap: wrap; }
 
-  .brand {
-    display: flex;
-    align-items: center;
-    gap: 10px;
-    font-weight: 700;
-    letter-spacing: 0.02em;
-    white-space: nowrap;
+  button {
+    border: 1px solid var(--ui-border); background: #232833; color: var(--ui-text);
+    padding: 6px 11px; border-radius: 6px; font-size: 12px; font-weight: 600; cursor: pointer;
   }
+  button:hover { background: #2e3544; }
+  button.primary { background: var(--ref-ochre); border-color: var(--ref-ochre); color: #121316; }
 
-  .brand-badge {
-    background: var(--ui-accent);
-    color: #fff;
-    font-size: 10px;
-    font-weight: 800;
-    padding: 3px 6px;
-    border-radius: 4px;
-    letter-spacing: 0.08em;
-  }
+  .workspace { display: grid; grid-template-columns: 330px 1fr; height: calc(100vh - 52px); overflow: hidden; }
+  .sidebar { background: var(--ui-panel); border-right: 1px solid var(--ui-border); display: flex; flex-direction: column; overflow: hidden; }
+  .tabs { display: grid; grid-template-columns: repeat(3, 1fr); border-bottom: 1px solid var(--ui-border); }
+  .tab { border: 0; border-radius: 0; background: transparent; color: var(--ui-muted); padding: 10px 6px; border-bottom: 2px solid transparent; }
+  .tab.active { color: var(--ui-text); border-bottom-color: var(--ref-ochre); background: rgba(227,158,28,.1); }
 
-  .toolbar-actions {
-    display: flex;
-    align-items: center;
-    gap: 8px;
-    flex-wrap: wrap;
-  }
+  .sidebar-body { padding: 12px; overflow-y: auto; display: flex; flex-direction: column; gap: 12px; }
+  .panel { display: none; flex-direction: column; gap: 10px; }
+  .panel.active { display: flex; }
 
-  button, .file-btn {
-    appearance: none;
-    border: 1px solid var(--ui-border);
-    background: #22262f;
-    color: var(--ui-text);
-    padding: 7px 12px;
-    border-radius: 6px;
-    font-size: 12px;
-    font-weight: 600;
-    cursor: pointer;
-    display: inline-flex;
-    align-items: center;
-    gap: 6px;
-    transition: background 0.15s, border-color 0.15s;
-    white-space: nowrap;
-  }
-
-  button:hover, .file-btn:hover {
-    background: #2c313d;
-    border-color: #3d4554;
-  }
-
-  button.primary {
-    background: var(--ui-accent);
-    border-color: var(--ui-accent);
-    color: #fff;
-  }
-
-  button.primary:hover {
-    background: var(--ui-accent-hover);
-  }
-
-  input[type="file"] { display: none; }
-
-  /* Main Workspace */
-  .workspace {
-    display: grid;
-    grid-template-columns: 360px 1fr;
-    height: calc(100vh - 56px);
-    overflow: hidden;
-  }
-
-  /* Left Sidebar: Inputs & Auto Controls */
-  .sidebar {
-    background: var(--ui-panel);
-    border-right: 1px solid var(--ui-border);
-    display: flex;
-    flex-direction: column;
-    overflow: hidden;
-  }
-
-  .tabs {
-    display: grid;
-    grid-template-columns: 1fr 1fr 1fr;
-    border-bottom: 1px solid var(--ui-border);
-  }
-
-  .tab {
-    border: 0;
-    border-radius: 0;
-    background: transparent;
-    color: var(--ui-muted);
-    padding: 11px 6px;
-    justify-content: center;
-    border-bottom: 2px solid transparent;
-  }
-
-  .tab.active {
-    color: var(--ui-text);
-    border-bottom-color: var(--ui-accent);
-    background: rgba(217, 93, 57, 0.08);
-  }
-
-  .sidebar-body {
-    padding: 14px;
-    overflow-y: auto;
-    display: flex;
-    flex-direction: column;
-    gap: 14px;
-    flex: 1;
-  }
-
-  .tab-panel { display: none; flex-direction: column; gap: 12px; }
-  .tab-panel.active { display: flex; }
-
-  label.field {
-    display: flex;
-    flex-direction: column;
-    gap: 5px;
-    font-size: 11px;
-    font-weight: 600;
-    color: var(--ui-muted);
-    text-transform: uppercase;
-    letter-spacing: 0.05em;
-  }
-
+  label.field { display: flex; flex-direction: column; gap: 4px; font-size: 11px; color: var(--ui-muted); text-transform: uppercase; }
   input[type="text"], select, textarea {
-    width: 100%;
-    background: #12151a;
-    border: 1px solid var(--ui-border);
-    color: var(--ui-text);
-    border-radius: 6px;
-    padding: 8px 10px;
-    font-size: 12.5px;
-    font-family: inherit;
+    width: 100%; background: #12151b; border: 1px solid var(--ui-border); color: var(--ui-text);
+    border-radius: 6px; padding: 7px 9px; font-size: 12px;
   }
-
-  textarea.manuscript {
-    min-height: 290px;
-    resize: vertical;
-    line-height: 1.5;
-    font-family: ui-monospace, SFMono-Regular, Menlo, monospace;
-    font-size: 12px;
-  }
-
-  .row-2 {
-    display: grid;
-    grid-template-columns: 1fr 1fr;
-    gap: 8px;
-  }
+  textarea { min-height: 270px; font-family: ui-monospace, monospace; line-height: 1.45; }
+  .row-2 { display: grid; grid-template-columns: 1fr 1fr; gap: 8px; }
 
   .dropzone {
-    border: 1.5px dashed #3e4656;
-    border-radius: 8px;
-    padding: 16px;
-    text-align: center;
-    background: #12151a;
-    cursor: pointer;
-    transition: border-color 0.15s, background 0.15s;
+    border: 1.5px dashed #4a5366; border-radius: 8px; padding: 14px; text-align: center;
+    background: #12151b; cursor: pointer;
   }
-
-  .dropzone.dragover {
-    border-color: var(--ui-accent);
-    background: rgba(217, 93, 57, 0.1);
-  }
-
-  .media-list {
-    display: flex;
-    flex-direction: column;
-    gap: 8px;
-  }
-
   .media-item {
-    display: grid;
-    grid-template-columns: 52px 1fr auto;
-    gap: 8px;
-    align-items: center;
-    background: #12151a;
-    border: 1px solid var(--ui-border);
-    border-radius: 6px;
-    padding: 6px;
+    display: grid; grid-template-columns: 48px 1fr auto; gap: 8px; align-items: center;
+    background: #12151b; border: 1px solid var(--ui-border); border-radius: 6px; padding: 6px;
   }
+  .media-item img { width: 48px; height: 36px; object-fit: cover; border-radius: 4px; }
 
-  .media-item img {
-    width: 52px;
-    height: 40px;
-    object-fit: cover;
-    border-radius: 4px;
-  }
-
-  .media-meta {
-    min-width: 0;
-  }
-
-  .media-title {
-    font-size: 11.5px;
-    font-weight: 600;
-    white-space: nowrap;
-    overflow: hidden;
-    text-overflow: ellipsis;
-  }
-
-  .media-sub {
-    font-size: 10.5px;
-    color: var(--ui-muted);
-  }
-
-  .range-wrap {
-    display: flex;
-    align-items: center;
-    gap: 8px;
-  }
-
-  .range-wrap input[type="range"] {
-    flex: 1;
-    accent-color: var(--ui-accent);
-  }
-
-  .range-val {
-    font-variant-numeric: tabular-nums;
-    font-size: 11.5px;
-    min-width: 48px;
-    text-align: right;
-    color: var(--ui-text);
-  }
-
-  .help-box {
-    background: #12151a;
-    border: 1px solid var(--ui-border);
-    border-radius: 6px;
-    padding: 10px;
-    font-size: 11.5px;
-    color: var(--ui-muted);
-    line-height: 1.5;
-  }
-
-  .help-box code {
-    color: #f3b39d;
-    background: rgba(255,255,255,0.05);
-    padding: 1px 4px;
-    border-radius: 3px;
-  }
-
-  /* Preview Canvas */
-  .canvas-wrap {
-    display: flex;
-    flex-direction: column;
-    background: var(--desk-bg);
-    overflow: hidden;
-  }
-
+  .canvas-wrap { display: flex; flex-direction: column; background: var(--desk-bg); overflow: hidden; min-width: 0; }
   .canvas-bar {
-    display: flex;
-    align-items: center;
-    justify-content: space-between;
-    padding: 8px 16px;
-    background: rgba(17, 19, 23, 0.72);
-    border-bottom: 1px solid var(--ui-border);
-    font-size: 12px;
-    color: var(--ui-muted);
-    gap: 12px;
-    flex-wrap: wrap;
+    display: flex; align-items: center; justify-content: space-between; gap: 10px;
+    padding: 8px 14px; background: rgba(17,19,23,.78); border-bottom: 1px solid var(--ui-border);
+    font-size: 12px; color: var(--ui-muted);
   }
-
   .canvas-scroll {
-    flex: 1;
-    overflow: auto;
-    padding: 28px 24px 64px;
-    display: flex;
-    flex-direction: column;
-    align-items: center;
-    gap: 26px;
+    flex: 1; overflow: auto; padding: 24px;
+    display: flex; flex-direction: column; align-items: center; gap: 24px;
   }
 
-  .spread-row {
-    display: flex;
-    gap: 0;
-    align-items: flex-start;
-    filter: drop-shadow(0 18px 36px rgba(0, 0, 0, 0.42));
-  }
+  .spread-row { display: flex; justify-content: center; align-items: flex-start; max-width: 100%; }
+  .spread-row.single { gap: 18px; }
+  .page-slot { overflow: hidden; flex-shrink: 0; }
 
-  .spread-row.single {
-    gap: 20px;
-  }
-
-  /* Magazine Page */
   .mag-page {
     position: relative;
     width: var(--mag-page-w);
     height: var(--mag-page-h);
-    background: var(--mag-bg);
-    color: var(--mag-ink);
     overflow: hidden;
-    flex-shrink: 0;
-    transform-origin: top center;
+    transform-origin: top left;
+    box-shadow: 0 16px 36px rgba(0,0,0,.42);
   }
 
-  .mag-page.verso {
-    padding: var(--mag-margin-top) var(--mag-margin-inner) var(--mag-margin-bottom) var(--mag-margin-outer);
-    border-right: 1px solid rgba(0,0,0,0.08);
+  /* Cover */
+  .mag-page.cover {
+    background: #14171c; color: #fff;
   }
-
-  .mag-page.recto {
-    padding: var(--mag-margin-top) var(--mag-margin-outer) var(--mag-margin-bottom) var(--mag-margin-inner);
+  .cover-bg {
+    position: absolute; inset: 0; background-size: cover; background-position: center;
+    filter: grayscale(100%) contrast(1.25); opacity: .45;
   }
-
-  .mag-page.cover-page {
-    padding: 0;
-    background: #141518;
-    color: #fff;
+  .cover-content {
+    position: relative; z-index: 2; height: 100%; padding: 22mm 18mm;
+    display: flex; flex-direction: column; justify-content: space-between;
   }
-
-  .mag-page.spread-left {
-    padding: var(--mag-margin-top) 8mm var(--mag-margin-bottom) var(--mag-margin-outer);
-  }
-
-  .mag-page.spread-right {
-    padding: var(--mag-margin-top) var(--mag-margin-outer) var(--mag-margin-bottom) 8mm;
-  }
-
-  .page-inner {
-    position: relative;
-    width: 100%;
-    height: calc(100% - 14mm);
-    display: flex;
-    flex-direction: column;
-    overflow: hidden;
-  }
-
-  .cover-page .page-inner {
-    height: 100%;
-  }
-
-  /* Running Header & Footer */
-  .running-header {
-    display: flex;
-    justify-content: space-between;
-    align-items: center;
-    font-family: var(--mag-font-body);
-    font-size: 7.5pt;
-    letter-spacing: 0.14em;
-    text-transform: uppercase;
-    color: var(--mag-muted);
-    border-bottom: 0.6pt solid var(--mag-rule);
-    padding-bottom: 2.5mm;
-    margin-bottom: 3.5mm;
-  }
-
-  .running-footer {
-    position: absolute;
-    left: var(--mag-margin-outer);
-    right: var(--mag-margin-inner);
-    bottom: 8.5mm;
-    display: flex;
-    justify-content: space-between;
-    align-items: center;
-    font-family: var(--mag-font-body);
-    font-size: 8pt;
-    color: var(--mag-muted);
-    border-top: 0.6pt solid var(--mag-rule);
-    padding-top: 2.2mm;
-  }
-
-  .mag-page.verso .running-footer {
-    left: var(--mag-margin-outer);
-    right: var(--mag-margin-inner);
-  }
-
-  .mag-page.recto .running-footer {
-    left: var(--mag-margin-inner);
-    right: var(--mag-margin-outer);
-  }
-
-  .folio-num {
-    font-weight: 700;
-    color: var(--mag-ink);
-    font-variant-numeric: tabular-nums;
-  }
-
-  /* Cover Design */
-  .cover-hero {
-    position: relative;
-    width: 100%;
-    height: 100%;
-    display: flex;
-    flex-direction: column;
-    justify-content: space-between;
-    padding: 16mm 16mm 14mm;
-    background-size: cover;
-    background-position: center;
-  }
-
-  .cover-hero::before {
-    content: "";
-    position: absolute;
-    inset: 0;
-    background: linear-gradient(
-      180deg,
-      rgba(12, 13, 16, 0.72) 0%,
-      rgba(12, 13, 16, 0.25) 42%,
-      rgba(12, 13, 16, 0.88) 100%
-    );
-  }
-
-  .cover-hero > * { position: relative; z-index: 1; }
-
   .cover-kicker {
-    display: flex;
-    justify-content: space-between;
-    font-family: var(--mag-font-body);
-    font-size: 8.5pt;
-    letter-spacing: 0.2em;
-    text-transform: uppercase;
-    border-top: 1pt solid rgba(255,255,255,0.55);
-    padding-top: 3.5mm;
+    display: inline-block; background: var(--ref-ochre); color: #141518;
+    padding: 3mm 5mm; font-family: var(--mag-font-display); font-weight: 700;
+    letter-spacing: .12em; text-transform: uppercase; transform: rotate(-1.5deg); width: fit-content;
+  }
+  .cover-h1 {
+    font-family: var(--mag-font-display); font-size: 36pt; line-height: 1.06;
+    background: var(--ref-dark-strip); padding: 6mm 7mm; margin: 0 0 6mm;
+    clip-path: polygon(0 2%, 100% 0, 98% 97%, 1% 100%);
+  }
+  .cover-stand {
+    font-family: var(--mag-font-display); font-size: 12pt; line-height: 1.35;
+    background: var(--ref-paper); color: var(--ref-ink); padding: 5mm 6mm;
+    transform: rotate(1deg);
   }
 
-  .cover-title {
-    font-family: var(--mag-font-display);
-    font-size: 40pt;
-    line-height: 1.03;
-    letter-spacing: -0.02em;
-    margin: 0 0 5mm;
-    font-weight: 700;
+  /* Left Collage Page (Like Page 72) */
+  .mag-page.collage-left {
+    background: var(--ref-slate);
+    color: #fff;
+    padding: 0;
+  }
+  .collage-kraft-back {
+    position: absolute; left: 4mm; top: 18mm; width: 46%; height: 74%;
+    background: var(--ref-kraft);
+    clip-path: polygon(3% 2%, 96% 0%, 100% 34%, 89% 68%, 95% 99%, 0% 97%);
+    opacity: .92;
+  }
+  .collage-ochre-1 {
+    position: absolute; right: 10mm; top: 26%; width: 58%; height: 11mm;
+    background: var(--ref-ochre); transform: rotate(-3deg);
+  }
+  .collage-ochre-2 {
+    position: absolute; left: 10%; bottom: 20%; width: 68%; height: 24%;
+    background: var(--ref-ochre);
+    clip-path: polygon(0 18%, 100% 0%, 92% 100%, 8% 95%);
+  }
+  .collage-portrait-wrap {
+    position: relative; z-index: 2;
+    margin: 14mm 12mm 0 14mm; height: 195mm;
+    overflow: hidden;
+    clip-path: polygon(12% 3%, 86% 7%, 96% 42%, 91% 96%, 4% 98%, 0% 56%);
+  }
+  .collage-portrait-wrap img {
+    width: 100%; height: 100%; object-fit: cover; object-position: center top;
+    filter: grayscale(100%) contrast(1.32) brightness(0.95);
+  }
+  .collage-eye-strip {
+    position: absolute; z-index: 3; left: 36%; top: 31%; width: 52%; height: 19mm;
+    overflow: hidden; transform: rotate(2.5deg);
+    border-top: 2px solid rgba(255,255,255,.35);
+    border-bottom: 2px solid rgba(255,255,255,.35);
+    clip-path: polygon(0 12%, 100% 0, 97% 92%, 2% 100%);
+  }
+  .collage-eye-strip img {
+    width: 190%; height: 260%; object-fit: cover;
+    transform: translate(-34%, -33%);
+    filter: grayscale(100%) contrast(1.45);
+  }
+  .collage-name-tag {
+    position: absolute; z-index: 4; left: 9mm; top: 12mm;
+    background: var(--ref-dark-strip); color: #fff;
+    font-family: var(--mag-font-display); font-size: 15pt; font-weight: 700;
+    padding: 3.5mm 7mm; transform: rotate(-4deg);
+    clip-path: polygon(0 8%, 100% 0, 98% 94%, 2% 100%);
+  }
+  .collage-title-card {
+    position: absolute; z-index: 4; left: 7mm; right: 9mm; bottom: 16mm;
+    background: var(--ref-dark-strip); color: #fff;
+    padding: 6.5mm 8mm 7mm;
+    clip-path: polygon(1% 3%, 99% 0, 100% 96%, 0% 100%);
+    transform: rotate(3.5deg);
+  }
+  .collage-title-card h1 {
+    font-family: var(--mag-font-display); font-size: 20pt; line-height: 1.12; margin: 0 0 3mm;
+  }
+  .collage-title-card p {
+    font-family: var(--mag-font-display); font-size: 9.5pt; line-height: 1.32; margin: 0; color: rgba(255,255,255,.9);
+  }
+  .collage-folio {
+    position: absolute; z-index: 5; left: 10mm; right: 10mm; bottom: 6.5mm;
+    display: flex; justify-content: space-between;
+    font-size: 7.5pt; letter-spacing: .12em; text-transform: uppercase;
+    border-top: 1px solid rgba(255,255,255,.55); padding-top: 2mm;
   }
 
-  .cover-standfirst {
-    font-family: var(--mag-font-body);
-    font-size: 12.5pt;
-    line-height: 1.4;
-    max-width: 85%;
-    color: rgba(255,255,255,0.92);
-    border-left: 3pt solid var(--mag-accent);
-    padding-left: 4.5mm;
+  /* Right Multi-Column Page (Like Page 73) */
+  .mag-page.editorial-right, .mag-page.editorial-left {
+    display: grid;
+    grid-template-columns: 1fr 1fr 0.92fr;
+    padding: 0;
+    background: var(--ref-paper);
+    color: var(--ref-ink);
   }
-
-  /* Editorial Hierarchy */
-  .kicker {
-    font-family: var(--mag-font-body);
-    font-size: 8pt;
-    font-weight: 700;
-    letter-spacing: 0.16em;
-    text-transform: uppercase;
-    color: var(--mag-accent);
-    margin: 0 0 2mm;
-  }
-
-  .headline {
-    font-family: var(--mag-font-display);
-    font-size: 24pt;
-    line-height: 1.12;
-    letter-spacing: -0.015em;
-    margin: 0 0 3mm;
-    font-weight: 700;
-    break-after: avoid;
-  }
-
-  .subheadline {
-    font-family: var(--mag-font-body);
-    font-size: 11.5pt;
-    line-height: 1.32;
-    color: var(--mag-muted);
-    margin: 0 0 3.5mm;
-    font-weight: 500;
-    break-after: avoid;
-  }
-
-  .standfirst {
-    font-family: var(--mag-font-display);
-    font-style: italic;
-    font-size: 11.2pt;
-    line-height: 1.35;
-    padding: 3mm 0 3mm 4mm;
-    border-left: 2.5pt solid var(--mag-accent);
-    margin: 0 0 4.5mm;
-    break-inside: avoid;
-  }
-
-  /* Flow Columns */
-  .flow-columns {
-    column-count: var(--mag-col-count);
-    column-gap: var(--mag-col-gap);
+  .col-main-area {
+    grid-column: 1 / 3;
+    padding: 15mm 7mm 16mm 12mm;
+    column-count: 2;
+    column-gap: 6.5mm;
     column-fill: balance;
     font-family: var(--mag-font-body);
-    font-size: 9.8pt;
+    font-size: 8.6pt;
     line-height: var(--mag-leading);
     word-spacing: var(--mag-word-spacing);
-    text-align: justify;
-    hyphens: auto;
+    overflow: hidden;
   }
-
-  .flow-columns.single-col {
-    column-count: 1;
+  .col-kraft-area {
+    grid-column: 3 / 4;
+    background: var(--ref-kraft);
+    padding: 15mm 10mm 16mm 6.5mm;
+    font-family: var(--mag-font-body);
+    font-size: 8.6pt;
+    line-height: var(--mag-leading);
+    word-spacing: var(--mag-word-spacing);
+    overflow: hidden;
   }
-
-  .flow-columns p {
+  .col-main-area p, .col-kraft-area p {
     margin: 0 0 var(--mag-para-spacing);
     break-inside: avoid;
   }
-
-  .flow-columns p.dropcap::first-letter {
-    float: left;
-    font-family: var(--mag-font-display);
-    font-size: 36pt;
-    line-height: 0.85;
-    padding: 1.5mm 2.5mm 0 0;
-    color: var(--mag-accent);
-    font-weight: 700;
+  .col-main-area h2, .col-kraft-area h2 {
+    font-family: var(--mag-font-body); font-size: 9.8pt; font-weight: 800;
+    line-height: 1.18; margin: 3.5mm 0 2mm; break-after: avoid;
+  }
+  .col-main-area blockquote, .col-kraft-area blockquote {
+    margin: 3mm 0; padding-left: 3mm; border-left: 2px solid var(--ref-ochre);
+    font-style: italic; break-inside: avoid;
+  }
+  .editorial-header {
+    position: absolute; left: 12mm; right: 10mm; top: 8mm;
+    display: flex; justify-content: space-between;
+    font-size: 7.5pt; letter-spacing: .12em; text-transform: uppercase;
+    color: #4f535a;
+  }
+  .editorial-footer {
+    position: absolute; left: 12mm; right: 10mm; bottom: 7.5mm;
+    display: flex; justify-content: space-between;
+    font-size: 8pt; font-weight: 700; color: #2b2e33;
   }
 
-  .flow-columns h2.sec-head {
-    font-family: var(--mag-font-display);
-    font-size: 14pt;
-    line-height: 1.25;
-    margin: 4mm 0 2mm;
-    color: var(--mag-ink);
-    break-after: avoid;
-    column-span: none;
-  }
+  #measureSandbox { position: fixed; left: -99999px; top: 0; visibility: hidden; }
 
-  .flow-columns blockquote.pullquote {
-    margin: 4mm 0;
-    padding: 3mm 3.5mm;
-    border-top: 1.5pt solid var(--mag-accent);
-    border-bottom: 1pt solid var(--mag-rule);
-    font-family: var(--mag-font-display);
-    font-size: 11.8pt;
-    line-height: 1.3;
-    font-style: italic;
-    text-align: left;
-    break-inside: avoid;
-  }
-
-  /* Figures & Auto Image Placement */
-  .mag-figure {
-    margin: 0 0 4.5mm;
-    break-inside: avoid;
-  }
-
-  .mag-figure.span-all {
-    column-span: all;
-  }
-
-  .mag-figure img {
-    display: block;
-    width: 100%;
-    max-height: 92mm;
-    object-fit: cover;
-    border-radius: 1px;
-  }
-
-  .mag-figure.spread-hero img {
-    max-height: 165mm;
-  }
-
-  .mag-figure figcaption {
-    font-family: var(--mag-font-body);
-    font-size: 7.8pt;
-    line-height: 1.32;
-    color: var(--mag-muted);
-    margin-top: 1.8mm;
-    text-align: left;
-  }
-
-  .mag-figure figcaption strong {
-    color: var(--mag-accent);
-    text-transform: uppercase;
-    letter-spacing: 0.08em;
-    font-size: 7pt;
-    margin-right: 4px;
-  }
-
-  /* Hidden Measure Sandbox */
-  #measureSandbox {
-    position: fixed;
-    left: -99999px;
-    top: 0;
-    visibility: hidden;
-    pointer-events: none;
-  }
-
-  /* Print Styles (PDF Siap Cetak) */
-  @page {
-    size: A4 portrait;
-    margin: 0;
-  }
-
+  @page { size: A4 portrait; margin: 0; }
   @media print {
-    html, body {
-      background: #fff !important;
-      height: auto;
-      overflow: visible;
-    }
+    html, body { background: #fff !important; height: auto; overflow: visible; }
     .topbar, .sidebar, .canvas-bar, #measureSandbox { display: none !important; }
-    .app, .workspace, .canvas-wrap, .canvas-scroll {
-      display: block !important;
-      height: auto !important;
-      overflow: visible !important;
-      padding: 0 !important;
-      background: #fff !important;
-    }
-    .spread-row {
-      display: block !important;
-      filter: none !important;
-    }
-    .mag-page {
-      transform: none !important;
-      page-break-after: always;
-      break-after: page;
-      box-shadow: none !important;
-      border: 0 !important;
-      margin: 0 !important;
-    }
-    .mag-page:last-child {
-      page-break-after: auto;
-      break-after: auto;
-    }
+    .app, .workspace, .canvas-wrap, .canvas-scroll { display: block !important; height: auto !important; overflow: visible !important; padding: 0 !important; }
+    .spread-row { display: block !important; }
+    .page-slot { width: auto !important; height: auto !important; overflow: visible !important; }
+    .mag-page { transform: none !important; box-shadow: none !important; page-break-after: always; break-after: page; }
+    .mag-page:last-child { page-break-after: auto; break-after: auto; }
     * { -webkit-print-color-adjust: exact; print-color-adjust: exact; }
   }
 </style>
@@ -689,13 +277,10 @@
 <body>
 <div class="app">
   <header class="topbar">
-    <div class="brand">
-      <span class="brand-badge">AUTO-MAG</span>
-      <span>Editorial HTML Magazine Studio</span>
-    </div>
-    <div class="toolbar-actions">
-      <button id="btnAutoLayout" class="primary" title="Bangun ulang seluruh layout otomatis tanpa mengubah teks">One-Click Auto Layout</button>
-      <button id="btnSample">Muat Contoh</button>
+    <div class="brand"><span class="badge">COLLAGE REF</span> Editorial Auto-Magazine Studio</div>
+    <div class="actions">
+      <button id="btnAutoLayout" class="primary">One-Click Auto Layout</button>
+      <button id="btnFit">Fit Spread</button>
       <button id="btnExportHtml">Export HTML</button>
       <button id="btnPrintPdf">Export PDF / Print</button>
     </div>
@@ -704,96 +289,43 @@
   <main class="workspace">
     <aside class="sidebar">
       <div class="tabs">
-        <button class="tab active" data-tab="manuscript">Naskah</button>
-        <button class="tab" data-tab="media">Gambar</button>
-        <button class="tab" data-tab="design">Tipografi</button>
+        <button class="tab active" data-tab="script">Script</button>
+        <button class="tab" data-tab="picture">Picture</button>
+        <button class="tab" data-tab="typography">Typography</button>
       </div>
-
       <div class="sidebar-body">
-        <!-- TAB 1: NASKAH -->
-        <section class="tab-panel active" id="tab-manuscript">
+        <section class="panel active" id="panel-script">
           <div class="row-2">
-            <label class="field">Nama Majalah
-              <input type="text" id="magTitle" value="RUANG & BENTUK" />
-            </label>
-            <label class="field">Edisi / Footer
-              <input type="text" id="magEdition" value="Edisi 14 · Desember 2026" />
-            </label>
+            <label class="field">Magazine <input type="text" id="magTitle" value="GLOBAL ENTREPRENEURSHIP TODAY" /></label>
+            <label class="field">Subject <input type="text" id="magSubject" value="SASHA MARTENS" /></label>
           </div>
-          <label class="field">Naskah Asli (Utuh, Tidak Diubah)
-            <textarea id="manuscriptInput" class="manuscript"></textarea>
-          </label>
-          <div class="help-box">
-            <strong>Penanda Hierarki Opsional:</strong><br/>
-            <code># </code> Headline · <code>## </code> Subheadline · <code>&gt; </code> Standfirst/Quote · Baris pertama setelah judul otomatis menjadi <em>standfirst</em> bila belum ada. Semua kata dipertahankan 100%.
-          </div>
+          <label class="field">Manuscript <textarea id="manuscriptInput"></textarea></label>
         </section>
 
-        <!-- TAB 2: GAMBAR -->
-        <section class="tab-panel" id="tab-media">
+        <section class="panel" id="panel-picture">
           <label class="dropzone" id="dropzone">
             <input type="file" id="imageInput" accept="image/*" multiple />
-            <strong>Klik atau Drop Gambar ke Sini</strong><br/>
-            <span style="color:var(--ui-muted);font-size:11.5px;">Otomatis dipetakan ke Cover, Spread, &amp; Halaman Lanjutan</span>
+            <strong>Click or Drop Portrait / Photo</strong><br/>
+            <span style="color:var(--ui-muted);font-size:11px;">Photo 1 = Collage Portrait, Photo 2 = Cover</span>
           </label>
-          <div class="media-list" id="mediaList"></div>
+          <div id="mediaList"></div>
         </section>
 
-        <!-- TAB 3: TIPOGRAFI & DESAIN -->
-        <section class="tab-panel" id="tab-design">
-          <label class="field">Preset Editorial
-            <select id="presetSelect">
-              <option value="editorial">Editorial Klasik (Serif + Sans)</option>
-              <option value="modern">Modern Minimalis (Clean Sans)</option>
-              <option value="monograph">Monograf Arsitektur (High Contrast)</option>
+        <section class="panel" id="panel-typography">
+          <label class="field">View Mode
+            <select id="viewMode">
+              <option value="spread" selected>Facing Spread</option>
+              <option value="single">Single Page</option>
             </select>
           </label>
-
-          <div class="row-2">
-            <label class="field">Ukuran Kertas
-              <select id="paperSize">
-                <option value="A4" selected>A4 (210 × 297 mm)</option>
-                <option value="Letter">Letter (216 × 279 mm)</option>
-              </select>
-            </label>
-            <label class="field">Tampilan Kanvas
-              <select id="viewMode">
-                <option value="spread" selected>Facing Spread (2 Hal)</option>
-                <option value="single">Single Page</option>
-              </select>
-            </label>
-          </div>
-
-          <label class="field">Leading / Line Height (125–135%)
-            <div class="range-wrap">
-              <input type="range" id="leadingRange" min="1.25" max="1.35" step="0.01" value="1.32" />
-              <span class="range-val" id="leadingVal">132%</span>
-            </div>
+          <label class="field">Leading (125–135%)
+            <input type="range" id="leadingRange" min="1.25" max="1.35" step="0.01" value="1.32" />
           </label>
-
-          <label class="field">Word Spacing
-            <div class="range-wrap">
-              <input type="range" id="wordSpacingRange" min="0" max="0.18" step="0.01" value="0.03" />
-              <span class="range-val" id="wordSpacingVal">0.03em</span>
-            </div>
-          </label>
-
           <label class="field">Paragraph Spacing
-            <div class="range-wrap">
-              <input type="range" id="paraSpacingRange" min="0.4" max="1.6" step="0.05" value="0.85" />
-              <span class="range-val" id="paraSpacingVal">0.85em</span>
-            </div>
+            <input type="range" id="paraRange" min="0.5" max="1.3" step="0.05" value="0.8" />
           </label>
-
-          <label class="field">Kolom Body Copy (Auto Balancing)
-            <div class="range-wrap">
-              <input type="range" id="colCountRange" min="1" max="3" step="1" value="2" />
-              <span class="range-val" id="colCountVal">2 Kolom</span>
-            </div>
-          </label>
-
-          <label class="field">Warna Aksen
-            <input type="color" id="accentColor" value="#b83b1e" style="height:36px;padding:2px;" />
+          <label class="field">Start Folio
+            <input type="text" id="startFolio" value="72" />
           </label>
         </section>
       </div>
@@ -801,11 +333,11 @@
 
     <section class="canvas-wrap">
       <div class="canvas-bar">
-        <div id="statusText">Siap — klik <strong>One-Click Auto Layout</strong></div>
-        <div style="display:flex;align-items:center;gap:8px;">
+        <div id="statusText">Ready</div>
+        <div style="display:flex;align-items:center;gap:6px;">
           <span>Zoom:</span>
           <button id="zoomOut">-</button>
-          <span id="zoomLabel" style="min-width:44px;text-align:center;">78%</span>
+          <span id="zoomLabel" style="min-width:42px;text-align:center;">56%</span>
           <button id="zoomIn">+</button>
         </div>
       </div>
@@ -813,88 +345,45 @@
     </section>
   </main>
 </div>
-
 <div id="measureSandbox"></div>
 
 <script>
-(function () {
-  const SAMPLE_TEXT = `# Kota yang Bernapas di Balik Kanopi
-## Bagaimana desain ruang publik tropis menata ulang ritme hidup urban
+(() => {
+  const SAMPLE = `# The Long Game of Being Human
+## Sasha Martens built his career by doing something that sounds simple but is increasingly rare: remembering that business is built between people.
 
-Sebuah pendekatan arsitektur lanskap kini menggeser fokus dari sekadar estetika fasad menuju kenyamanan termal, penyerapan air, dan konektivitas pejalan kaki sepanjang hari.
+For nearly two decades, Sasha Martens has worked at the intersection of creative talent, leadership, and relationships. Through Sasha the Mensch Inc., his independent creative and executive search firm in New York, he has worked with agencies and brands across Dubai, Buenos Aires, Madrid, Chile, Shanghai, Moscow, London, Düsseldorf, and Manila.
 
-Di banyak kota padat, trotoar sering diperlakukan sebagai sisa ruang antara aspal dan pagar. Padahal, koridor hijau yang dirancang dengan proporsi teduh yang tepat mampu menurunkan suhu mikro hingga beberapa derajat sekaligus memperpanjang waktu interaksi warga.
+The world "merit" describes someone who honest, principled, and genuinely invested in other people. Sasha's role because he believes in building long-term relationships, not just making a positive difference in the lives of those he works with.
 
-Strategi kanopi berlapis memadukan pohon peneduh berakar dalam dengan vegetasi bawah yang menyaring debu jalanan. Hasilnya bukan hanya bayangan, melainkan mikro-ekosistem yang menjaga kelembapan tanah saat musim kemarau.
+## From Careers to Creative Leadership
+Before executive search, Sasha was a regional concerts and events producer. He created and produced events in high school and college and working with artists across hip-hop, metal, and country.
 
-> "Ruang kota terbaik adalah ruang yang membuat orang ingin berjalan kaki tanpa merasa dikejar waktu."
+> "Disaster is the Industry Standard."
 
-Pencahayaan malam hari juga mengalami kalibrasi ulang. Lampu berarah rendah mengurangi polusi cahaya ke langit sambil mempertahankan visibilitas pada titik penyeberangan dan bangku taman.
+Those nights: "Thank you, we are done." The humor points to a practical lesson when things go wrong, you can find ground and plan ahead differently.
 
-Pada level blok hunian, integrasi jalur sepeda terpisah dan kantong resapan biopori membantu mengurangi limpasan air hujan secara signifikan. Material permeabel di area plaza memberi keleluasaan bagi akar untuk bernapas.
+## A New York Business With a Global Outlook
+Sasha's business became a focus on the United States, and the creative side of advertising, he moved with a mix of new ideas and training.
 
-Kolaborasi antara perencana kota, botanikus, dan komunitas lokal memastikan pemeliharaan tidak berhenti setelah serah terima proyek. Taman yang dirawat bersama cenderung memiliki tingkat keamanan dan vitalitas sosial yang lebih tinggi.
+## Letting People Find Their Own Way
+Sasha guides the same principle to the people in his own team: he does not expect everyone to work in a uniform way. Instead, he values individual strengths and encourages people to reach their own process and perspective.
 
-Ke depan, standar kualitas kota tidak lagi diukur dari ketinggian menara semata, melainkan dari seberapa adil akses terhadap udara sejuk, teduh, dan ruang berkumpul yang inklusif.`;
+## Knowing Your Own Weaknesses
+For a founder, Sasha's advice begins with self-awareness. "You need to be honest about the areas where you're not strong," he says, "and then invest in the people and practices that others struggle with: organization."`;
 
-  // Generate clean SVG data-URL placeholders so offline/initial demo works immediately
-  function makeSvgPhoto(label, sub, c1, c2) {
-    const svg = `<svg xmlns="http://www.w3.org/2000/svg" width="1200" height="800" viewBox="0 0 1200 800">
-      <defs>
-        <linearGradient id="g" x1="0" y1="0" x2="1" y2="1">
-          <stop offset="0%" stop-color="${c1}"/>
-          <stop offset="100%" stop-color="${c2}"/>
-        </linearGradient>
-      </defs>
-      <rect width="1200" height="800" fill="url(#g)"/>
-      <circle cx="940" cy="210" r="170" fill="rgba(255,255,255,0.12)"/>
-      <rect x="70" y="540" width="1060" height="190" fill="rgba(0,0,0,0.28)"/>
-      <text x="105" y="620" fill="#ffffff" font-family="Georgia,serif" font-size="44" font-weight="700">${label}</text>
-      <text x="105" y="675" fill="rgba(255,255,255,0.85)" font-family="sans-serif" font-size="24">${sub}</text>
-    </svg>`;
-    return "data:image/svg+xml;charset=utf-8," + encodeURIComponent(svg);
-  }
-
-  let mediaItems = [
-    {
-      id: "img-1",
-      name: "kanopi-kota-cover.jpg",
-      caption: "Kanopi vegetasi berlapis di koridor utama kota",
-      src: makeSvgPhoto("KANOPI TROPIKA", "Cover Hero · Komposisi Vertikal-Editorial", "#2c3e35", "#8f4b2e")
-    },
-    {
-      id: "img-2",
-      name: "plaza-resapan-spread.jpg",
-      caption: "Plaza publik dengan perkerasan permeabel dan jalur teduh",
-      src: makeSvgPhoto("OPENING SPREAD", "Komposisi Lebar · Ruang Publik & Air", "#1f3a47", "#4f7d76")
-    },
-    {
-      id: "img-3",
-      name: "lampu-jalur-pejalan.jpg",
-      caption: "Pencahayaan rendah silau pada jalur pejalan kaki malam hari",
-      src: makeSvgPhoto("DETAIL KORIDOR", "Sisipan Halaman Lanjutan · Kalibrasi Cahaya", "#3b2f2f", "#9e6b43")
-    }
-  ];
-
-  let zoom = 0.78;
+  let mediaItems = [];
+  let zoom = 0.56;
   let lastPagesHtml = [];
 
   const el = {
     manuscriptInput: document.getElementById("manuscriptInput"),
     magTitle: document.getElementById("magTitle"),
-    magEdition: document.getElementById("magEdition"),
-    presetSelect: document.getElementById("presetSelect"),
-    paperSize: document.getElementById("paperSize"),
+    magSubject: document.getElementById("magSubject"),
     viewMode: document.getElementById("viewMode"),
     leadingRange: document.getElementById("leadingRange"),
-    leadingVal: document.getElementById("leadingVal"),
-    wordSpacingRange: document.getElementById("wordSpacingRange"),
-    wordSpacingVal: document.getElementById("wordSpacingVal"),
-    paraSpacingRange: document.getElementById("paraSpacingRange"),
-    paraSpacingVal: document.getElementById("paraSpacingVal"),
-    colCountRange: document.getElementById("colCountRange"),
-    colCountVal: document.getElementById("colCountVal"),
-    accentColor: document.getElementById("accentColor"),
+    paraRange: document.getElementById("paraRange"),
+    startFolio: document.getElementById("startFolio"),
     dropzone: document.getElementById("dropzone"),
     imageInput: document.getElementById("imageInput"),
     mediaList: document.getElementById("mediaList"),
@@ -903,33 +392,25 @@ Ke depan, standar kualitas kota tidak lagi diukur dari ketinggian menara semata,
     zoomLabel: document.getElementById("zoomLabel"),
     sandbox: document.getElementById("measureSandbox")
   };
+  el.manuscriptInput.value = SAMPLE;
 
-  el.manuscriptInput.value = SAMPLE_TEXT;
-
-  // Tabs
   document.querySelectorAll(".tab").forEach(btn => {
     btn.addEventListener("click", () => {
       document.querySelectorAll(".tab").forEach(t => t.classList.remove("active"));
-      document.querySelectorAll(".tab-panel").forEach(p => p.classList.remove("active"));
+      document.querySelectorAll(".panel").forEach(p => p.classList.remove("active"));
       btn.classList.add("active");
-      document.getElementById("tab-" + btn.dataset.tab).classList.add("active");
+      document.getElementById("panel-" + btn.dataset.tab).classList.add("active");
     });
   });
 
-  // Media Upload
   function handleFiles(files) {
     Array.from(files).forEach(file => {
       if (!file.type.startsWith("image/")) return;
       const reader = new FileReader();
       reader.onload = () => {
-        const cleanName = file.name.replace(/\.[^.]+$/, "").replace(/[-_]+/g, " ");
-        mediaItems.push({
-          id: "img-" + Date.now() + "-" + Math.random().toString(36).slice(2, 6),
-          name: file.name,
-          caption: cleanName.charAt(0).toUpperCase() + cleanName.slice(1),
-          src: reader.result
-        });
+        mediaItems.push({ id: Math.random().toString(36).slice(2), name: file.name, src: reader.result });
         renderMediaList();
+        fitSpreadZoom();
         runAutoLayout();
       };
       reader.readAsDataURL(file);
@@ -938,27 +419,16 @@ Ke depan, standar kualitas kota tidak lagi diukur dari ketinggian menara semata,
 
   el.dropzone.addEventListener("click", () => el.imageInput.click());
   el.imageInput.addEventListener("change", e => handleFiles(e.target.files));
-  el.dropzone.addEventListener("dragover", e => { e.preventDefault(); el.dropzone.classList.add("dragover"); });
-  el.dropzone.addEventListener("dragleave", () => el.dropzone.classList.remove("dragover"));
-  el.dropzone.addEventListener("drop", e => {
-    e.preventDefault();
-    el.dropzone.classList.remove("dragover");
-    handleFiles(e.dataTransfer.files);
-  });
+  el.dropzone.addEventListener("dragover", e => e.preventDefault());
+  el.dropzone.addEventListener("drop", e => { e.preventDefault(); handleFiles(e.dataTransfer.files); });
 
   function renderMediaList() {
     el.mediaList.innerHTML = "";
-    mediaItems.forEach((m, idx) => {
+    mediaItems.forEach((m, i) => {
+      const tag = i === 0 ? "[Collage Portrait] " : i === 1 ? "[Cover] " : "[Extra] ";
       const row = document.createElement("div");
       row.className = "media-item";
-      row.innerHTML = `
-        <img src="${m.src}" alt="${escapeHtml(m.caption)}" />
-        <div class="media-meta">
-          <div class="media-title">${idx === 0 ? "[Cover] " : idx === 1 ? "[Spread] " : ""}${escapeHtml(m.name)}</div>
-          <div class="media-sub">${escapeHtml(m.caption)}</div>
-        </div>
-        <button data-del="${m.id}" title="Hapus">✕</button>
-      `;
+      row.innerHTML = `<img src="${m.src}" alt="" /><div style="font-size:11.5px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis">${tag}${esc(m.name)}</div><button>✕</button>`;
       row.querySelector("button").addEventListener("click", () => {
         mediaItems = mediaItems.filter(x => x.id !== m.id);
         renderMediaList();
@@ -968,355 +438,204 @@ Ke depan, standar kualitas kota tidak lagi diukur dari ketinggian menara semata,
     });
   }
 
-  // Hierarchy Parser (preserves every original word verbatim)
   function parseManuscript(raw) {
     const lines = raw.split(/\r?\n/);
-    let headline = el.magTitle.value.trim() || "Edisi Khusus";
-    let subheadline = "";
+    let headline = "Untitled Feature";
     let standfirst = "";
     const blocks = [];
-    let foundHeadline = false;
-    let foundSub = false;
+    let gotH = false;
 
-    for (const rawLine of lines) {
-      const line = rawLine;
-      const trimmed = line.trim();
-      if (!trimmed) continue;
-
-      if (!foundHeadline && /^#\s+/.test(trimmed)) {
-        headline = trimmed.replace(/^#\s+/, "");
-        foundHeadline = true;
+    for (const l of lines) {
+      const t = l.trim();
+      if (!t) continue;
+      if (!gotH && /^#\s+/.test(t)) { headline = t.replace(/^#\s+/, ""); gotH = true; continue; }
+      if (/^##\s+/.test(t)) {
+        const sub = t.replace(/^##\s+/, "");
+        if (!standfirst && blocks.length === 0) standfirst = sub;
+        else blocks.push({ type: "h2", text: sub });
         continue;
       }
-      if (!foundSub && /^##\s+/.test(trimmed)) {
-        subheadline = trimmed.replace(/^##\s+/, "");
-        foundSub = true;
-        continue;
-      }
-      if (/^>\s?/.test(trimmed)) {
-        const qText = trimmed.replace(/^>\s?/, "");
-        if (!standfirst && blocks.length === 0) {
-          standfirst = qText;
-        } else {
-          blocks.push({ type: "quote", text: qText });
-        }
-        continue;
-      }
-      if (!standfirst && blocks.length === 0 && trimmed.length < 280) {
-        standfirst = trimmed;
-        continue;
-      }
-      blocks.push({ type: "p", text: trimmed });
+      if (/^>\s?/.test(t)) { blocks.push({ type: "quote", text: t.replace(/^>\s?/, "") }); continue; }
+      blocks.push({ type: "p", text: t });
     }
-
-    return { headline, subheadline, standfirst, blocks };
+    return { headline, standfirst, blocks };
   }
 
-  function applyDesignTokens() {
-    const preset = el.presetSelect.value;
-    const leading = Math.min(1.35, Math.max(1.25, parseFloat(el.leadingRange.value) || 1.32));
-    const wordSpacing = parseFloat(el.wordSpacingRange.value) || 0;
-    const paraSpacing = parseFloat(el.paraSpacingRange.value) || 0.85;
-    const colCount = parseInt(el.colCountRange.value, 10) || 2;
-    const isLetter = el.paperSize.value === "Letter";
-
-    el.leadingVal.textContent = Math.round(leading * 100) + "%";
-    el.wordSpacingVal.textContent = wordSpacing.toFixed(2) + "em";
-    el.paraSpacingVal.textContent = paraSpacing.toFixed(2) + "em";
-    el.colCountVal.textContent = colCount + (colCount === 1 ? " Kolom" : " Kolom");
-
-    const root = document.documentElement.style;
-    root.setProperty("--mag-leading", String(leading));
-    root.setProperty("--mag-word-spacing", wordSpacing + "em");
-    root.setProperty("--mag-para-spacing", paraSpacing + "em");
-    root.setProperty("--mag-col-count", String(colCount));
-    root.setProperty("--mag-accent", el.accentColor.value);
-    root.setProperty("--mag-page-w", isLetter ? "215.9mm" : "210mm");
-    root.setProperty("--mag-page-h", isLetter ? "279.4mm" : "297mm");
-
-    if (preset === "modern") {
-      root.setProperty("--mag-font-display", '"Inter", "Helvetica Neue", Arial, sans-serif');
-      root.setProperty("--mag-font-body", '"Inter", "Helvetica Neue", Arial, sans-serif');
-      root.setProperty("--mag-bg", "#ffffff");
-    } else if (preset === "monograph") {
-      root.setProperty("--mag-font-display", '"Times New Roman", Georgia, serif');
-      root.setProperty("--mag-font-body", '"Georgia", serif');
-      root.setProperty("--mag-bg", "#f4f2ed");
-    } else {
-      root.setProperty("--mag-font-display", '"Georgia", "Times New Roman", serif');
-      root.setProperty("--mag-font-body", '"Inter", "Segoe UI", system-ui, sans-serif');
-      root.setProperty("--mag-bg", "#faf8f5");
-    }
+  function blockToHtml(b) {
+    if (b.type === "h2") return `<h2>${esc(b.text)}</h2>`;
+    if (b.type === "quote") return `<blockquote>${esc(b.text)}</blockquote>`;
+    return `<p>${esc(b.text)}</p>`;
   }
 
-  function buildFigureHtml(media, cls = "", label = "Foto") {
-    if (!media) return "";
-    return `<figure class="mag-figure ${cls}">
-      <img src="${media.src}" alt="${escapeHtml(media.caption)}" />
-      <figcaption><strong>${escapeHtml(label)}</strong>${escapeHtml(media.caption)}</figcaption>
-    </figure>`;
-  }
-
-  function measureOverflow(innerHtml, colCount) {
-    const pageW = el.paperSize.value === "Letter" ? "215.9mm" : "210mm";
-    const pageH = el.paperSize.value === "Letter" ? "279.4mm" : "297mm";
-    el.sandbox.innerHTML = `
-      <div class="mag-page recto" style="width:${pageW};height:${pageH};">
-        <div class="page-inner" style="--mag-col-count:${colCount};">${innerHtml}</div>
-      </div>
-    `;
-    const box = el.sandbox.querySelector(".page-inner");
+  function measureOverflow(html, isKraft) {
+    el.sandbox.innerHTML = `<div class="mag-page" style="width:210mm;height:297mm;padding:0;display:block">
+      <div class="${isKraft ? "col-kraft-area" : "col-main-area"}" style="width:${isKraft ? "65mm" : "135mm"};height:262mm;column-count:${isKraft ? 1 : 2}">${html}</div>
+    </div>`;
+    const box = el.sandbox.firstElementChild.firstElementChild;
     return box.scrollHeight > box.clientHeight + 2;
   }
 
   function runAutoLayout() {
-    applyDesignTokens();
-    const doc = parseManuscript(el.manuscriptInput.value);
-    const magName = el.magTitle.value.trim() || "MAJALAH";
-    const edition = el.magEdition.value.trim() || "Edisi Khusus";
-    const colCount = parseInt(el.colCountRange.value, 10) || 2;
+    document.documentElement.style.setProperty("--mag-leading", el.leadingRange.value);
+    document.documentElement.style.setProperty("--mag-para-spacing", el.paraRange.value + "em");
 
-    const coverMedia = mediaItems[0] || null;
-    const spreadMedia = mediaItems[1] || mediaItems[0] || null;
-    const extraMedia = mediaItems.slice(2);
+    const doc = parseManuscript(el.manuscriptInput.value);
+    const mag = el.magTitle.value.trim() || "MAGAZINE";
+    const subj = el.magSubject.value.trim() || "FEATURE";
+    const startFolio = Math.max(1, parseInt(el.startFolio.value, 10) || 72);
+
+    const portrait = mediaItems[0] || null;
+    const coverImg = mediaItems[1] || portrait;
 
     const pages = [];
 
-    // 1. COVER (Page 1)
-    const coverHtml = `
-      <div class="cover-hero" style="${coverMedia ? `background-image:url('${coverMedia.src}')` : ""}">
-        <div class="cover-kicker">
-          <span>${escapeHtml(magName)}</span>
-          <span>${escapeHtml(edition)}</span>
-        </div>
-        <div>
-          <h1 class="cover-title">${escapeHtml(doc.headline)}</h1>
-          ${doc.standfirst ? `<div class="cover-standfirst">${escapeHtml(doc.standfirst)}</div>` : ""}
-        </div>
-      </div>
-    `;
-    pages.push({ kind: "cover", folio: null, html: coverHtml });
-
-    // 2. OPENING SPREAD (Pages 2 & 3)
-    const leftSpreadHtml = `
-      <div class="running-header">
-        <span>${escapeHtml(magName)}</span>
-        <span>FEATURE SPREAD</span>
-      </div>
-      <div class="kicker">Laporan Utama</div>
-      <h1 class="headline">${escapeHtml(doc.headline)}</h1>
-      ${doc.subheadline ? `<div class="subheadline">${escapeHtml(doc.subheadline)}</div>` : ""}
-      ${doc.standfirst ? `<div class="standfirst">${escapeHtml(doc.standfirst)}</div>` : ""}
-      ${spreadMedia ? buildFigureHtml(spreadMedia, "spread-hero", "Spread") : ""}
-    `;
-    pages.push({ kind: "spread-left", folio: 2, html: leftSpreadHtml });
-
-    // Queue of remaining blocks + auto-injected extra images
-    const queue = [];
-    doc.blocks.forEach((b, i) => {
-      queue.push(b);
-      if (extraMedia.length > 0 && (i + 1) % 3 === 0) {
-        const img = extraMedia[(Math.floor(i / 3)) % extraMedia.length];
-        queue.push({ type: "img", media: img });
-      }
+    // Cover
+    pages.push({
+      type: "cover",
+      html: `<div class="cover-bg" style="${coverImg ? `background-image:url('${coverImg.src}')` : ""}"></div>
+        <div class="cover-content">
+          <div class="cover-kicker">${esc(mag)}</div>
+          <div>
+            <h1 class="cover-h1">${esc(doc.headline)}</h1>
+            ${doc.standfirst ? `<div class="cover-stand">${esc(doc.standfirst)}</div>` : ""}
+          </div>
+        </div>`
     });
 
-    // Helper to paginate a queue into a page
-    function fillPage(kind, folio, includeHeader, startIndex) {
-      let idx = startIndex;
-      const headerHtml = includeHeader ? `
-        <div class="running-header">
-          <span>${escapeHtml(doc.headline)}</span>
-          <span>${escapeHtml(edition)}</span>
-        </div>` : "";
+    // Collage Left Page (Reference p. 72)
+    pages.push({
+      type: "collage-left",
+      folio: startFolio,
+      mag,
+      html: `
+        <div class="collage-kraft-back"></div>
+        <div class="collage-ochre-1"></div>
+        <div class="collage-ochre-2"></div>
+        <div class="collage-name-tag">${esc(subj)}</div>
+        ${portrait ? `<div class="collage-portrait-wrap"><img src="${portrait.src}" alt="" /></div>` : ""}
+        ${portrait ? `<div class="collage-eye-strip"><img src="${portrait.src}" alt="" /></div>` : ""}
+        <div class="collage-title-card">
+          <h1>${esc(doc.headline)}</h1>
+          ${doc.standfirst ? `<p>${esc(doc.standfirst)}</p>` : ""}
+        </div>
+        <div class="collage-folio"><span>${startFolio}</span><span>${esc(mag)}</span></div>
+      `
+    });
 
-      const accepted = [];
-      let isFirstPara = (kind === "spread-right");
-
-      while (idx < queue.length) {
-        const item = queue[idx];
-        let nodeHtml = "";
-        if (item.type === "quote") {
-          nodeHtml = `<blockquote class="pullquote">${escapeHtml(item.text)}</blockquote>`;
-        } else if (item.type === "img") {
-          nodeHtml = buildFigureHtml(item.media, "span-all", "Foto");
-        } else {
-          const dropClass = isFirstPara ? "dropcap" : "";
-          nodeHtml = `<p class="${dropClass}">${escapeHtml(item.text)}</p>`;
-          isFirstPara = false;
-        }
-
-        const candidate = `${headerHtml}<div class="flow-columns">${accepted.join("")}${nodeHtml}</div>`;
-        if (accepted.length > 0 && measureOverflow(candidate, colCount)) {
-          break;
-        }
-        accepted.push(nodeHtml);
+    // Paginate body into 2-col white + 1-col kraft pages
+    let idx = 0;
+    let folio = startFolio + 1;
+    while (idx < doc.blocks.length) {
+      const mainBlocks = [];
+      while (idx < doc.blocks.length) {
+        const cand = mainBlocks.concat(blockToHtml(doc.blocks[idx])).join("");
+        if (mainBlocks.length > 0 && measureOverflow(cand, false)) break;
+        mainBlocks.push(blockToHtml(doc.blocks[idx]));
         idx++;
       }
 
-      return {
-        nextIndex: idx,
-        page: {
-          kind,
-          folio,
-          html: `${headerHtml}<div class="flow-columns">${accepted.join("")}</div>`
-        }
-      };
-    }
-
-    let qIdx = 0;
-    let folio = 3;
-    const rightSpread = fillPage("spread-right", folio++, false, qIdx);
-    qIdx = rightSpread.nextIndex;
-    pages.push(rightSpread.page);
-
-    // 3. CONTINUATION PAGES (Auto Pagination)
-    while (qIdx < queue.length) {
-      const side = (folio % 2 === 0) ? "verso" : "recto";
-      const res = fillPage(side, folio++, true, qIdx);
-      if (res.nextIndex === qIdx) {
-        // Safety guard for oversized single block
-        const item = queue[qIdx++];
-        res.page.html = `<div class="flow-columns single-col"><p>${escapeHtml(item.text || "")}</p></div>`;
-      } else {
-        qIdx = res.nextIndex;
+      const kraftBlocks = [];
+      while (idx < doc.blocks.length) {
+        const cand = kraftBlocks.concat(blockToHtml(doc.blocks[idx])).join("");
+        if (kraftBlocks.length > 0 && measureOverflow(cand, true)) break;
+        kraftBlocks.push(blockToHtml(doc.blocks[idx]));
+        idx++;
       }
-      pages.push(res.page);
+
+      pages.push({
+        type: "editorial-right",
+        folio: folio++,
+        subj,
+        mainHtml: mainBlocks.join(""),
+        kraftHtml: kraftBlocks.join("")
+      });
     }
 
-    lastPagesHtml = pages.map((p, i) => renderPageElementHtml(p, magName, edition, i === pages.length - 1));
-    renderCanvas(pages, magName, edition);
-    el.statusText.textContent = `Auto Layout selesai: ${pages.length} halaman · ${doc.blocks.length} paragraf utuh · ${mediaItems.length} foto`;
+    lastPagesHtml = pages.map(renderPageHtml);
+    renderCanvas(pages);
+    el.statusText.textContent = `Collage Auto Layout: ${pages.length} pages · ${doc.blocks.length} blocks preserved`;
   }
 
-  function renderPageElementHtml(page, magName, edition) {
-    const cls = ["mag-page", page.kind].join(" ");
-    const footer = page.kind === "cover" ? "" : `
-      <div class="running-footer">
-        <span>${escapeHtml(magName)} — ${escapeHtml(edition)}</span>
-        <span class="folio-num">${page.folio ?? ""}</span>
-      </div>
-    `;
-    return `<article class="${cls}"><div class="page-inner">${page.html}</div>${footer}</article>`;
+  function renderPageHtml(p) {
+    if (p.type === "cover") return `<article class="mag-page cover">${p.html}</article>`;
+    if (p.type === "collage-left") return `<article class="mag-page collage-left">${p.html}</article>`;
+    return `<article class="mag-page editorial-right">
+      <div class="editorial-header"><span>${esc(p.subj)}</span><span></span></div>
+      <div class="col-main-area">${p.mainHtml}</div>
+      <div class="col-kraft-area">${p.kraftHtml}</div>
+      <div class="editorial-footer"><span></span><strong>${p.folio}</strong></div>
+    </article>`;
   }
 
-  function renderCanvas(pages, magName, edition) {
+  function renderCanvas(pages) {
     el.canvasScroll.innerHTML = "";
-    const mode = el.viewMode.value;
+    const pageW = 794, pageH = 1123;
+    const slotW = Math.round(pageW * zoom);
+    const slotH = Math.round(pageH * zoom);
 
-    const wrapPage = (p) => {
-      const tmp = document.createElement("div");
-      tmp.innerHTML = renderPageElementHtml(p, magName, edition);
-      const art = tmp.firstElementChild;
-      art.style.transform = `scale(${zoom})`;
-      art.style.marginBottom = `calc((var(--mag-page-h) * ${zoom}) - var(--mag-page-h))`;
-      return art;
+    const makeSlot = p => {
+      const slot = document.createElement("div");
+      slot.className = "page-slot";
+      slot.style.width = slotW + "px";
+      slot.style.height = slotH + "px";
+      slot.innerHTML = renderPageHtml(p);
+      slot.firstElementChild.style.transform = `scale(${zoom})`;
+      return slot;
     };
 
-    if (mode === "single") {
+    if (el.viewMode.value === "single") {
       pages.forEach(p => {
         const row = document.createElement("div");
         row.className = "spread-row single";
-        row.appendChild(wrapPage(p));
+        row.appendChild(makeSlot(p));
         el.canvasScroll.appendChild(row);
       });
       return;
     }
 
-    // Facing spreads: Cover alone, then (2,3), (4,5), ...
-    let i = 0;
-    while (i < pages.length) {
+    for (let i = 0; i < pages.length;) {
       const row = document.createElement("div");
       row.className = "spread-row";
-      if (pages[i].kind === "cover") {
-        row.appendChild(wrapPage(pages[i]));
-        i += 1;
-      } else {
-        row.appendChild(wrapPage(pages[i]));
-        if (i + 1 < pages.length) {
-          row.appendChild(wrapPage(pages[i + 1]));
-        }
+      row.appendChild(makeSlot(pages[i]));
+      if (pages[i].type !== "cover" && i + 1 < pages.length) {
+        row.appendChild(makeSlot(pages[i + 1]));
         i += 2;
-      }
+      } else i += 1;
       el.canvasScroll.appendChild(row);
     }
   }
 
-  function exportStandaloneHtml() {
-    if (!lastPagesHtml.length) runAutoLayout();
-    const styles = document.querySelector("style").textContent;
-    const rootVars = [
-      "--mag-bg", "--mag-ink", "--mag-muted", "--mag-accent", "--mag-rule",
-      "--mag-font-display", "--mag-font-body", "--mag-leading", "--mag-word-spacing",
-      "--mag-para-spacing", "--mag-col-count", "--mag-col-gap", "--mag-page-w",
-      "--mag-page-h", "--mag-margin-top", "--mag-margin-bottom", "--mag-margin-inner", "--mag-margin-outer"
-    ].map(v => `${v}:${getComputedStyle(document.documentElement).getPropertyValue(v)};`).join("");
-
-    const docHtml = `<!DOCTYPE html>
-<html lang="id">
-<head>
-<meta charset="UTF-8" />
-<title>${escapeHtml(el.magTitle.value || "Magazine Export")}</title>
-<style>
-${styles}
-:root { ${rootVars} }
-body { background:#e8e5de; display:flex; flex-direction:column; align-items:center; gap:24px; padding:24px; margin:0; }
-.mag-page { transform:none !important; box-shadow:0 12px 30px rgba(0,0,0,.18); }
-@media print { body { background:#fff; padding:0; gap:0; } .mag-page { box-shadow:none; } }
-</style>
-</head>
-<body>
-${lastPagesHtml.join("\n")}
-</body>
-</html>`;
-
-    const blob = new Blob([docHtml], { type: "text/html;charset=utf-8" });
-    const url = URL.createObjectURL(blob);
-    const a = document.createElement("a");
-    a.href = url;
-    a.download = (el.magTitle.value.trim().toLowerCase().replace(/[^a-z0-9]+/g, "-") || "magazine") + ".html";
-    a.click();
-    URL.revokeObjectURL(url);
+  function fitSpreadZoom() {
+    const avail = el.canvasScroll.clientWidth - 48;
+    if (avail <= 0) return;
+    const target = el.viewMode.value === "spread" ? avail / (794 * 2) : avail / 794;
+    zoom = Math.max(0.3, Math.min(1, +target.toFixed(2)));
+    el.zoomLabel.textContent = Math.round(zoom * 100) + "%";
   }
 
-  function escapeHtml(str) {
-    return String(str)
-      .replace(/&/g, "&amp;")
-      .replace(/</g, "&lt;")
-      .replace(/>/g, "&gt;")
-      .replace(/"/g, "&quot;");
+  function esc(s) {
+    return String(s).replace(/[&<>"']/g, c => ({ "&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;" }[c]));
   }
 
-  // Controls
-  document.getElementById("btnAutoLayout").addEventListener("click", runAutoLayout);
-  document.getElementById("btnSample").addEventListener("click", () => {
-    el.manuscriptInput.value = SAMPLE_TEXT;
-    runAutoLayout();
-  });
-  document.getElementById("btnExportHtml").addEventListener("click", exportStandaloneHtml);
+  document.getElementById("btnAutoLayout").addEventListener("click", () => { fitSpreadZoom(); runAutoLayout(); });
+  document.getElementById("btnFit").addEventListener("click", () => { fitSpreadZoom(); runAutoLayout(); });
   document.getElementById("btnPrintPdf").addEventListener("click", () => window.print());
-
-  [
-    el.presetSelect, el.paperSize, el.viewMode, el.leadingRange,
-    el.wordSpacingRange, el.paraSpacingRange, el.colCountRange,
-    el.accentColor, el.magTitle, el.magEdition
-  ].forEach(ctrl => ctrl.addEventListener("change", runAutoLayout));
-
-  [el.leadingRange, el.wordSpacingRange, el.paraSpacingRange, el.colCountRange]
-    .forEach(ctrl => ctrl.addEventListener("input", runAutoLayout));
-
-  document.getElementById("zoomIn").addEventListener("click", () => {
-    zoom = Math.min(1.4, +(zoom + 0.1).toFixed(2));
-    el.zoomLabel.textContent = Math.round(zoom * 100) + "%";
-    runAutoLayout();
-  });
-  document.getElementById("zoomOut").addEventListener("click", () => {
-    zoom = Math.max(0.45, +(zoom - 0.1).toFixed(2));
-    el.zoomLabel.textContent = Math.round(zoom * 100) + "%";
-    runAutoLayout();
+  document.getElementById("btnExportHtml").addEventListener("click", () => {
+    const css = document.querySelector("style").textContent;
+    const blob = new Blob([`<!DOCTYPE html><html><head><meta charset="utf-8"><style>${css}body{background:#e9e6df;display:flex;flex-direction:column;align-items:center;gap:20px;padding:20px}.mag-page{transform:none!important}</style></head><body>${lastPagesHtml.join("\n")}</body></html>`], { type: "text/html" });
+    const a = document.createElement("a");
+    a.href = URL.createObjectURL(blob);
+    a.download = "magazine-collage.html";
+    a.click();
   });
 
-  renderMediaList();
+  [el.viewMode, el.leadingRange, el.paraRange, el.startFolio, el.magTitle, el.magSubject]
+    .forEach(c => c.addEventListener("input", runAutoLayout));
+  document.getElementById("zoomIn").addEventListener("click", () => { zoom = Math.min(1.2, +(zoom + 0.08).toFixed(2)); el.zoomLabel.textContent = Math.round(zoom * 100) + "%"; runAutoLayout(); });
+  document.getElementById("zoomOut").addEventListener("click", () => { zoom = Math.max(0.3, +(zoom - 0.08).toFixed(2)); el.zoomLabel.textContent = Math.round(zoom * 100) + "%"; runAutoLayout(); });
+  window.addEventListener("resize", () => { fitSpreadZoom(); runAutoLayout(); });
+
+  fitSpreadZoom();
   runAutoLayout();
 })();
 </script>
