@@ -1,0 +1,166 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>RuangTulis AI — Perbaikan Artikel dari Gambar</title>
+<style>
+:root{--bg:#f4f6fa;--panel:#fff;--ink:#202633;--muted:#687386;--line:#e1e6ef;--blue:#315ee8;--blue2:#edf1ff;--green:#16845b;--shadow:0 8px 28px #2536530d}
+*{box-sizing:border-box}body{margin:0;background:var(--bg);color:var(--ink);font:15px/1.5 Inter,system-ui,-apple-system,"Segoe UI",sans-serif}
+header{background:#fff;border-bottom:1px solid var(--line);padding:15px clamp(16px,4vw,44px);display:flex;justify-content:space-between;align-items:center;gap:14px;position:sticky;top:0;z-index:4}
+.brand{font-weight:850;font-size:19px;letter-spacing:-.04em;display:flex;gap:10px;align-items:center}.mark{width:31px;height:31px;border-radius:9px;background:var(--blue);color:white;display:grid;place-items:center}
+.actions{display:flex;gap:8px;flex-wrap:wrap}button,.filebtn,select{font:600 13px inherit}button,.filebtn{border:1px solid var(--line);background:#fff;color:var(--ink);padding:9px 13px;border-radius:10px;cursor:pointer}button:hover,.filebtn:hover{border-color:#aab8ef}button.primary{background:var(--blue);border-color:var(--blue);color:white}button:disabled{opacity:.5;cursor:wait}
+.layout{max-width:1450px;margin:auto;padding:23px clamp(14px,3vw,40px) 50px;display:grid;grid-template-columns:minmax(290px,380px) minmax(0,1fr);gap:22px;align-items:start}
+aside{display:grid;gap:14px}.panel{background:#fff;border:1px solid var(--line);border-radius:16px;padding:18px;box-shadow:var(--shadow)}h2{font-size:14px;margin:0 0 7px}.muted{font-size:12px;color:var(--muted);margin:0 0 13px}
+.drop{display:block;border:1.5px dashed #b9c5d8;background:#fafbff;border-radius:13px;padding:22px 12px;text-align:center;cursor:pointer;color:var(--muted);font-size:12px}.drop strong{display:block;color:var(--blue);font-size:14px;margin-bottom:4px}.drop input{display:none}
+.preview{display:none;width:100%;max-height:240px;object-fit:contain;background:#f0f2f6;border-radius:10px;margin-top:12px}
+.field{display:block;font-size:12px;font-weight:700;color:#505b6b;margin:13px 0 6px}input[type=text],textarea,select{width:100%;border:1px solid var(--line);border-radius:9px;padding:10px 11px;font:inherit;color:var(--ink);background:white}textarea{min-height:180px;resize:vertical;line-height:1.5}
+.row{display:flex;gap:8px;align-items:center}.row>*{flex:1}.full{width:100%;margin-top:10px}
+.progress{height:7px;border-radius:10px;background:#edf0f5;overflow:hidden;margin:12px 0 5px;display:none}.bar{height:100%;width:0;background:var(--blue);transition:width .2s}
+.progress-label{font-size:11px;color:var(--muted);min-height:17px}
+.notice{font-size:11px;color:#42558f;background:var(--blue2);border-radius:10px;padding:10px 11px;margin-top:12px}
+.settings{display:grid;grid-template-columns:1fr 1fr;gap:10px}.setting label{display:block;font-size:11px;font-weight:700;color:#566174;margin-bottom:5px}.setting input,.setting select{width:100%}
+input[type=range]{accent-color:var(--blue);padding:0}.switch{display:flex;align-items:center;gap:8px;font-size:12px;margin-top:11px}.switch input{accent-color:var(--blue)}
+main{min-width:0}.top{display:flex;justify-content:space-between;align-items:center;gap:10px;margin:2px 2px 13px}.top h1{font-size:18px;margin:0}.status{font-size:12px;color:var(--muted)}
+.paper-wrap{background:#e9edf4;padding:clamp(14px,3vw,34px);border-radius:17px;min-height:75vh;overflow:auto}
+.paper{background:white;max-width:850px;min-height:850px;margin:auto;padding:clamp(25px,5vw,65px);box-shadow:0 6px 28px #202b4010}
+.paper h1{font:700 2.1rem/1.15 Georgia,serif;letter-spacing:-.03em;margin:0 0 1.1em;display:none}
+.paper img{display:none;max-width:100%;max-height:400px;object-fit:contain;margin:0 auto 1.5em}
+.copy{font-family:Georgia,"Times New Roman",serif;font-size:18px;line-height:1.3;word-spacing:0;letter-spacing:0;text-align:justify;hyphens:auto;-webkit-hyphens:auto;overflow-wrap:break-word}
+.copy p{margin:0 0 1em}.copy .placeholder{color:#8b94a2;font-style:italic}
+.copy h2,.copy h3{text-align:left;line-height:1.2;margin:1.5em 0 .6em}
+.toast{position:fixed;bottom:20px;left:50%;transform:translateX(-50%);background:#202633;color:white;padding:10px 15px;border-radius:10px;font-size:13px;opacity:0;pointer-events:none;transition:.2s}.toast.show{opacity:1}
+@media(max-width:900px){.layout{grid-template-columns:1fr}.paper-wrap{min-height:50vh}}
+@media(max-width:560px){header{align-items:flex-start}.brand{font-size:16px}.paper{padding:25px 21px;min-height:600px}}
+@media print{header,aside,.top{display:none!important}.layout{display:block;padding:0}.paper-wrap{background:white;padding:0}.paper{box-shadow:none;max-width:none;padding:0}}
+</style>
+</head>
+<body>
+<header>
+ <div class="brand"><span class="mark">R</span> RuangTulis <span style="font-size:10px;color:#8791a0;letter-spacing:0">IMAGE TO ARTICLE</span></div>
+ <div class="actions"><button id="print">Cetak / PDF</button><button class="primary" id="export">Ekspor HTML</button></div>
+</header>
+<div class="layout">
+<aside>
+ <section class="panel">
+  <h2>1 · Upload gambar artikel</h2>
+  <p class="muted">Upload foto halaman majalah, koran, dokumen, atau screenshot. Sistem akan membaca teks (OCR), lalu menata ulang hasilnya.</p>
+  <label class="drop" for="file"><strong>＋ Pilih gambar atau seret ke sini</strong>JPG · PNG · WEBP<input id="file" type="file" accept="image/*"></label>
+  <img id="sourcePreview" class="preview" alt="Gambar sumber">
+  <div class="row" style="margin-top:10px">
+   <select id="language" aria-label="Bahasa OCR"><option value="eng">OCR English</option><option value="ind">OCR Bahasa Indonesia</option><option value="eng+ind" selected>OCR English + Indonesia</option></select>
+  </div>
+  <button id="runOCR" class="primary full" disabled>✨ Baca gambar & perbaiki layout</button>
+  <div class="progress" id="progress"><div class="bar" id="bar"></div></div>
+  <div class="progress-label" id="progressLabel">Pilih gambar untuk memulai.</div>
+  <div class="notice">OCR mengubah gambar menjadi teks yang bisa diedit. Periksa kembali nama, angka, tanda baca, dan urutan kolom karena kualitas hasil bergantung pada resolusi dan tata letak gambar.</div>
+ </section>
+
+ <section class="panel">
+  <h2>2 · Periksa teks hasil OCR</h2>
+  <p class="muted">Koreksi hasil pembacaan bila ada huruf atau urutan kolom yang keliru. Isi asli tidak diparafrasekan.</p>
+  <label class="field" for="title">Judul artikel</label>
+  <input id="title" type="text" placeholder="Judul artikel (opsional)">
+  <label class="field" for="article">Isi artikel</label>
+  <textarea id="article" placeholder="Teks hasil OCR akan muncul di sini. Anda juga bisa menempel teks secara manual."></textarea>
+  <button id="refresh" class="full">Perbarui pratinjau</button>
+ </section>
+
+ <section class="panel">
+  <h2>3 · Otomatisasi tipografi</h2>
+  <p class="muted">Preset menjaga artikel tetap nyaman dibaca, bukan dibuat semakin padat.</p>
+  <div class="settings">
+   <div class="setting"><label for="fontSize">Ukuran font (px)</label><input id="fontSize" type="range" min="15" max="24" value="18"></div>
+   <div class="setting"><label for="lineHeight">Line spacing (%)</label><input id="lineHeight" type="range" min="125" max="150" value="130"></div>
+   <div class="setting"><label for="para">Jarak paragraf (em)</label><input id="para" type="range" min="5" max="18" value="10"></div>
+   <div class="setting"><label for="width">Lebar kolom (%)</label><input id="width" type="range" min="65" max="100" value="88"></div>
+   <div class="setting"><label for="word">Word spacing (px)</label><input id="word" type="range" min="-1" max="1" step=".1" value="0"></div>
+   <div class="setting"><label for="font">Jenis huruf</label><select id="font"><option value='Georgia,"Times New Roman",serif'>Serif editorial</option><option value="Arial,Helvetica,sans-serif">Sans-serif</option><option value='"Palatino Linotype",Palatino,serif'>Palatino</option></select></div>
+  </div>
+  <label class="switch"><input id="justify" type="checkbox" checked> Justified alignment</label>
+  <label class="switch"><input id="hyphen" type="checkbox" checked> Hyphenation otomatis</label>
+  <div class="notice">Default: justified · line spacing 130% · word spacing 0 px · paragraph spacing 1 em. Ini menjaga jarak kata stabil dan paragraf tetap lega.</div>
+ </section>
+</aside>
+
+<main>
+ <div class="top"><h1>Hasil perbaikan artikel</h1><span class="status" id="status">Menunggu gambar</span></div>
+ <div class="paper-wrap"><article class="paper" id="paper" lang="id">
+  <h1 id="previewTitle"></h1><img id="previewImage" alt="">
+  <div id="previewBody" class="copy"><p class="placeholder">Upload gambar halaman artikel, lalu klik “Baca gambar & perbaiki layout”. Hasil OCR akan ditata di area ini.</p></div>
+ </article></div>
+</main>
+</div>
+<div class="toast" id="toast" role="status"></div>
+<script src="https://cdn.jsdelivr.net/npm/tesseract.js@5/dist/tesseract.min.js"></script>
+<script>
+(()=>{
+ const $=id=>document.getElementById(id);let imageURL='',worker=null;
+ const toast=m=>{const t=$('toast');t.textContent=m;t.classList.add('show');clearTimeout(toast.timer);toast.timer=setTimeout(()=>t.classList.remove('show'),2400)};
+ const esc=s=>s.replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+ function paragraphs(raw){
+  const clean=raw.replace(/\r/g,'').trim();if(!clean)return '<p class="placeholder">Belum ada teks artikel.</p>';
+  // OCR line breaks are consolidated into paragraphs while blank lines remain paragraph boundaries.
+  return clean.split(/\n\s*\n/).map(block=>'<p>'+esc(block.replace(/\n+/g,' ').replace(/[ \t]+/g,' ').trim())+'</p>').join('');
+ }
+ function render(){
+  const title=$('title').value.trim();$('previewTitle').textContent=title;$('previewTitle').style.display=title?'block':'none';
+  $('previewBody').innerHTML=paragraphs($('article').value);
+  $('status').textContent='Pratinjau diperbarui · teks dapat diedit';
+  styles();
+ }
+ function styles(){
+  const b=$('previewBody');b.style.fontSize=$('fontSize').value+'px';b.style.lineHeight=Number($('lineHeight').value)/100;
+  b.style.maxWidth=$('width').value+'%';b.style.marginInline='auto';b.style.wordSpacing=$('word').value+'px';
+  b.style.fontFamily=$('font').value;b.style.textAlign=$('justify').checked?'justify':'left';
+  b.style.hyphens=$('hyphen').checked?'auto':'none';b.style.webkitHyphens=$('hyphen').checked?'auto':'none';
+  b.querySelectorAll('p').forEach(p=>p.style.marginBottom=(Number($('para').value)/10)+'em');
+ }
+ $('file').addEventListener('change',e=>{
+  const f=e.target.files[0];if(!f)return;if(!f.type.startsWith('image/')){toast('File harus berupa gambar.');return}
+  if(imageURL)URL.revokeObjectURL(imageURL);imageURL=URL.createObjectURL(f);
+  $('sourcePreview').src=imageURL;$('sourcePreview').style.display='block';$('runOCR').disabled=false;
+  $('previewImage').src=imageURL;$('previewImage').style.display='block';
+  $('progressLabel').textContent='Gambar siap diproses. OCR akan dimulai otomatis…';$('status').textContent='Gambar berhasil dimuat';
+  setTimeout(()=>$('runOCR').click(),250);
+ });
+ const dz=document.querySelector('.drop');['dragover','dragenter'].forEach(ev=>dz.addEventListener(ev,e=>{e.preventDefault();dz.style.borderColor='#315ee8'}));
+ ['dragleave','drop'].forEach(ev=>dz.addEventListener(ev,e=>{e.preventDefault();dz.style.borderColor=''}));
+ dz.addEventListener('drop',e=>{const f=e.dataTransfer.files[0];if(f&&f.type.startsWith('image/')){const dt=new DataTransfer();dt.items.add(f);$('file').files=dt.files;$('file').dispatchEvent(new Event('change'))}});
+ $('runOCR').addEventListener('click',async()=>{
+  if(!imageURL)return;
+  if(!window.Tesseract){toast('Library OCR belum termuat. Periksa koneksi internet lalu muat ulang.');return}
+  $('runOCR').disabled=true;$('progress').style.display='block';$('bar').style.width='2%';
+  $('progressLabel').textContent='Menyiapkan mesin OCR…';$('status').textContent='Sedang membaca gambar…';
+  try{
+   if(worker){await worker.terminate();worker=null}
+   worker=await Tesseract.createWorker($('language').value,1,{logger:m=>{
+    if(m.status){$('progressLabel').textContent=m.status+(m.progress!=null?' · '+Math.round(m.progress*100)+'%':'')}
+    if(m.progress!=null)$('bar').style.width=Math.max(2,Math.round(m.progress*100))+'%';
+   }});
+   await worker.setParameters({preserve_interword_spaces:'1'});
+   const result=await worker.recognize(imageURL);
+   const text=result.data.text||'';
+   $('article').value=text.trim();
+   // Keep the OCR output intact in the editor; paragraph grouping is only a visual presentation step.
+   render();$('progressLabel').textContent='Selesai · '+text.trim().length.toLocaleString('id-ID')+' karakter terbaca.';
+   $('status').textContent='OCR selesai · silakan periksa hasil';$('bar').style.width='100%';
+   toast('Teks berhasil dibaca. Periksa urutan kolom dan ejaan.');
+  }catch(err){console.error(err);$('progressLabel').textContent='OCR gagal: '+(err.message||'kesalahan tidak diketahui');$('status').textContent='Gagal memproses';toast('OCR gagal. Coba gambar dengan resolusi lebih tinggi.')}
+  finally{$('runOCR').disabled=false}
+ });
+ $('refresh').addEventListener('click',()=>{render();toast('Pratinjau diperbarui')});
+ ['fontSize','lineHeight','para','width','word','font','justify','hyphen'].forEach(id=>$(id).addEventListener('input',styles));
+ $('print').addEventListener('click',()=>window.print());
+ $('export').addEventListener('click',()=>{
+  const title=$('title').value.trim()||'Artikel hasil perbaikan';
+  const image=$('previewImage').src&&$('previewImage').style.display!=='none'?'<img src="'+$('previewImage').src+'" alt="" style="max-width:100%;height:auto;margin:0 auto 1.5em;display:block">':'';
+  const css=`body{max-width:850px;margin:48px auto;padding:0 28px;color:#252a31}h1{font:700 2.1rem/1.15 Georgia,serif}.body{font-family:${$('font').value};font-size:${$('fontSize').value}px;line-height:${Number($('lineHeight').value)/100};word-spacing:${$('word').value}px;text-align:${$('justify').checked?'justify':'left'};hyphens:${$('hyphen').checked?'auto':'none'};max-width:${$('width').value}%;margin:auto}p{margin:0 0 ${Number($('para').value)/10}em}@media(max-width:600px){body{margin:24px auto;padding:0 18px}}`;
+  const out='<!doctype html><html lang="id"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>'+esc(title)+'</title><style>'+css+'</style></head><body><h1>'+esc(title)+'</h1>'+image+'<main class="body">'+paragraphs($('article').value)+'</main></body></html>';
+  const blob=new Blob([out],{type:'text/html;charset=utf-8'}),url=URL.createObjectURL(blob),a=document.createElement('a');a.href=url;a.download='artikel-hasil-perbaikan.html';a.click();URL.revokeObjectURL(url);toast('HTML berhasil diekspor');
+ });
+ render();styles();
+})();
+</script>
+</body>
+</html>
